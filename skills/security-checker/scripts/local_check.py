@@ -11,6 +11,10 @@ Two scopes
   project  lockfiles / manifests / runtime pins, parsed as files only. No
            package manager or build tool is ever run in a project.
 
+Project scope: --project / --scan-root for this run, otherwise the saved
+list in <state>/config.json (managed by setup.py). Saved folders that are
+missing are reported under "Not checked". --no-config ignores the list.
+
 Outputs per run (<state>/runs/<date>/<time>/):
   report.json    machine-readable, schema/report.schema.json
   report.md      rendered only from report.json, fixed section order
@@ -31,6 +35,7 @@ from datetime import date, datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from checklib import config as configlib  # noqa: E402
 from checklib import feedcache, history, lockfiles, machine, osv_online  # noqa: E402
 from checklib import report as reportlib  # noqa: E402
 from checklib.evaluate import (RUNTIME_PRODUCTS, Acc, evaluate_config, evaluate_runtimes, finalize,  # noqa: E402
@@ -91,8 +96,28 @@ def load_doc(path, schema):
 # Projects
 # --------------------------------------------------------------------------
 def _label(s):
-    s = re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-.") or "project"
-    return s[:64] if LABEL_RE.match(s[:64]) else "project"
+    return configlib.make_label(s)
+
+
+def _root_entries(root, depth):
+    out = []
+    for p in lockfiles.discover_projects(root, depth):
+        rel = os.path.relpath(p, root)
+        lab = _label(os.path.basename(root)) if rel == "." else "/".join(_label(x) for x in rel.split(os.sep))
+        out.append((lab, p))
+    return out
+
+
+def _dedupe(entries):
+    seen_paths, out, used = set(), [], {}
+    for lab, path in sorted(entries, key=lambda e: (e[0], e[1])):
+        if path in seen_paths:
+            continue
+        seen_paths.add(path)
+        n = used.get(lab, 0) + 1
+        used[lab] = n
+        out.append((lab if n == 1 else f"{lab}~{n}", path))
+    return out
 
 
 def resolve_projects(project_args=(), scan_root=None, scan_depth=2):
@@ -112,19 +137,46 @@ def resolve_projects(project_args=(), scan_root=None, scan_depth=2):
         root = os.path.realpath(os.path.expanduser(scan_root))
         if not os.path.isdir(root):
             raise InputError("--scan-root is not a folder")
-        for p in lockfiles.discover_projects(root, scan_depth):
-            rel = os.path.relpath(p, root)
-            lab = _label(os.path.basename(root)) if rel == "." else "/".join(_label(x) for x in rel.split(os.sep))
-            entries.append((lab, p))
-    seen_paths, out, used = set(), [], {}
-    for lab, path in sorted(entries, key=lambda e: (e[0], e[1])):
-        if path in seen_paths:
+        entries += _root_entries(root, scan_depth)
+    return _dedupe(entries)
+
+
+NO_CONFIG_REASON = "no project list saved; run setup.py"
+
+
+def resolve_config(cfg, state):
+    """Projects from the saved list: (projects, unchecked). A configured folder
+    that is missing (or unusable) is reported under Not checked, never
+    silently dropped. Saved projects keep their names; folders found below a
+    scan root are named by their path relative to that root."""
+    unchecked = []
+    if cfg is None:
+        return [], [{"scope": "project", "project": None, "what": "projects", "reason": NO_CONFIG_REASON}]
+    named, found = [], []
+    for p in cfg["projects"]:
+        path = os.path.realpath(p["path"])
+        if not os.path.isdir(path):
+            unchecked.append({"scope": "project", "project": p["name"], "what": "(project)",
+                              "reason": "configured folder not found"})
+        elif is_inside(state, path) or is_inside(path, state):
+            unchecked.append({"scope": "project", "project": p["name"], "what": "(project)",
+                              "reason": "skipped: overlaps the state folder"})
+        else:
+            named.append((p["name"], path))
+    for r in cfg["scan_roots"]:
+        root = os.path.realpath(r["path"])
+        what = "scan root " + _label(os.path.basename(root))
+        if not os.path.isdir(root):
+            unchecked.append({"scope": "project", "project": None, "what": what,
+                              "reason": "configured scan root not found"})
             continue
-        seen_paths.add(path)
-        n = used.get(lab, 0) + 1
-        used[lab] = n
-        out.append((lab if n == 1 else f"{lab}~{n}", path))
-    return out
+        for lab, path in _root_entries(root, r["depth"]):
+            if is_inside(state, path) or is_inside(path, state):
+                continue
+            found.append((lab, path))
+    named_paths = {p for _, p in named}
+    projects = _dedupe(named + [e for e in found if e[1] not in named_paths])
+    return projects, unchecked
 
 
 # --------------------------------------------------------------------------
@@ -132,7 +184,7 @@ def resolve_projects(project_args=(), scan_root=None, scan_depth=2):
 # --------------------------------------------------------------------------
 def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_snapshot=None, prev_run=None,
           runner=None, allow_commands=True, online_osv=False, osv_http=None, verification="verified",
-          cache_days=feedcache.DEFAULT_DAYS, extra_unchecked=(), machine_inventory=None):
+          cache_days=feedcache.DEFAULT_DAYS, extra_unchecked=(), machine_inventory=None, project_source="flags"):
     """Return (report, markdown, snapshot, osv_payload)."""
     today = today or date.today()
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -219,7 +271,8 @@ def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_s
                   "advisories": len(usable), "runtimes_as_of": (runtimes or {}).get("fetched_at"),
                   "online_osv": osv_meta},
     }
-    rep = reportlib.build(header, {"machine": machine_scope, "projects": labels}, findings, changes, unchecked,
+    rep = reportlib.build(header, {"machine": machine_scope, "projects": labels, "project_source": project_source},
+                          findings, changes, unchecked,
                           quarantined)
     with open(REPORT_SCHEMA_PATH, encoding="utf-8") as f:
         rschema = json.load(f)
@@ -250,6 +303,8 @@ def main(argv=None):
                    help="project folder (lockfiles only); repeatable")
     p.add_argument("--scan-root", help="find projects below this folder (shallow)")
     p.add_argument("--scan-depth", type=int, default=2)
+    p.add_argument("--no-config", action="store_true",
+                   help="ignore the saved project list (set up with setup.py) for this run")
     p.add_argument("--state-dir", default=None, help="local state folder (default: platform state dir)")
     p.add_argument("--cache-days", type=int, default=feedcache.DEFAULT_DAYS)
     p.add_argument("--no-commands", action="store_true", help="machine scope without starting processes")
@@ -261,20 +316,36 @@ def main(argv=None):
 
     state = os.path.realpath(os.path.expanduser(a.state_dir or default_state_dir()))
     try:
-        projects = resolve_projects(a.project, a.scan_root, a.scan_depth)
         repo = repo_root_of(HERE)
         if repo and is_inside(state, repo):
             raise InputError("the state folder is inside this repo; use a path outside it")
-        for _, path in projects:
-            if is_inside(state, path):
-                raise InputError("the state folder is inside a project being checked")
+        scope_unchecked = []
+        if a.project or a.scan_root:
+            # Explicit flags override the saved list for this run.
+            project_source = "flags"
+            projects = resolve_projects(a.project, a.scan_root, a.scan_depth)
+            for _, path in projects:
+                if is_inside(state, path):
+                    raise InputError("the state folder is inside a project being checked")
+        elif a.no_config:
+            project_source = "none"
+            projects = []
+            scope_unchecked.append({"scope": "project", "project": None, "what": "projects",
+                                    "reason": "saved project list ignored (--no-config)"})
+        else:
+            try:
+                cfg = configlib.load(state)
+            except configlib.ConfigError as e:
+                raise InputError(f"{e}; fix it with setup.py (or use --no-config)") from None
+            project_source = "config" if cfg is not None else "none"
+            projects, scope_unchecked = resolve_config(cfg, state)
         if a.cache_days < 1:
             raise InputError("--cache-days must be 1 or more")
         today = date.fromisoformat(a.today) if a.today else date.today()
         schema = load_schema()
         ensure_private_dir(state)
         verification = "verified"
-        extra = []
+        extra = list(scope_unchecked)
         if a.verified_dir:
             path = os.path.join(a.verified_dir, "advisories.json")
             rec = verify_record(path)
@@ -311,7 +382,8 @@ def main(argv=None):
     rep, md, snap, payload = check(docs, machine_scope=not a.no_machine, projects=projects, today=today, now=now,
                                    prev_snapshot=prev_snapshot, prev_run=prev_run,
                                    allow_commands=not a.no_commands, online_osv=a.online_osv,
-                                   verification=verification, cache_days=a.cache_days, extra_unchecked=extra)
+                                   verification=verification, cache_days=a.cache_days, extra_unchecked=extra,
+                                   project_source=project_source)
     if a.online_osv:
         osv = rep["header"]["input"]["online_osv"]
         print(f"[online-osv] packages sent: {osv['packages_sent']}"

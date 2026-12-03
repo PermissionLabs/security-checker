@@ -42,10 +42,12 @@ Ask your agent:
 
 | You say | It checks |
 |---|---|
-| `run a security check` | this machine: OS, runtimes, global packages, crypto libraries, browsers |
+| `run a security check` | this machine (OS, runtimes, global packages, crypto libraries, browsers) plus your saved projects |
 | `check ~/code/my-app for vulnerabilities` | one project, from its lockfiles |
 | `check every project under ~/code` | all projects found under that folder (shallow scan) |
 | `what changed since my last security check?` | the diff against the previous run |
+
+Projects you pick at install are saved per machine, so every run checks the same list; say `also check ~/code/x` to add one.
 
 Every run does the same thing:
 
@@ -63,7 +65,7 @@ Each run writes `report.md` (for you) and `report.json` (for tools) to a local s
 | Section | What it tells you |
 |---|---|
 | **Summary** | counts by scope (`machine` / `project`) × priority (`urgent` · `high` · `normal` · `low`) |
-| **Changes** | `new` · `resolved` · `changed` since the last run, each with a reason (new advisory, version you installed changed, project added, advisory updated, runtime reached EOL) |
+| **Changes** | `new` · `resolved` · `changed` · `out of scope` since the last run, each with a reason (new advisory, version you installed changed, project added, project no longer checked, advisory updated, runtime reached EOL) |
 | **Machine** | problems with your computer itself |
 | **Project** | problems per project, from its lockfiles |
 | **Fixes** | suggested commands or diffs, one per finding, waiting for your approval |

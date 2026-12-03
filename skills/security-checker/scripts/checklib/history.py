@@ -18,9 +18,9 @@ CAUSES = {
     "advisory_added": "new advisory added to the feed",
     "version_changed": "installed version changed",
     "project_added": "project added",
-    "project_removed": "project removed",
+    "out_of_scope": "project no longer checked",
     "scope_added": "machine added to the check scope",
-    "scope_removed": "machine removed from the check scope",
+    "scope_removed": "machine no longer checked",
     "advisory_changed": "advisory updated",
     "advisory_removed": "advisory no longer in the feed (withdrawn or past the cache window)",
     "eol_reached": "runtime reached EOL",
@@ -132,11 +132,18 @@ def explain_new(prev, cur, f):
     return causes or [_cause("other")]
 
 
-def explain_resolved(prev, cur, f):
+def out_of_scope(cur, f):
+    """A finding that disappeared because its place was not checked this run
+    (project removed from the list, its folder missing, or --no-machine) is
+    out of scope, not resolved: nothing says it was fixed."""
     if f["scope"] == "project" and f["project"] not in cur.get("projects", []):
-        return [_cause("project_removed")]
+        return [_cause("out_of_scope")]
     if f["scope"] == "machine" and not cur.get("machine"):
         return [_cause("scope_removed")]
+    return None
+
+
+def explain_resolved(prev, cur, f):
     causes = []
     a, b = _versions(prev, f), _versions(cur, f)
     if a != b:
@@ -159,6 +166,7 @@ def explain_resolved(prev, cur, f):
     return causes or [_cause("other")]
 
 
+COUNT_KEYS = ("new", "resolved", "changed", "out_of_scope", "unchanged")
 CHANGE_FIELDS = ("installed", "fixed", "priority", "severity", "kev")
 
 
@@ -185,14 +193,17 @@ def explain_changed(prev, cur, pf, cf):
 def diff(prev, cur):
     """Return {"compared", "counts", "entries"} with entries sorted deterministically."""
     if prev is None:
-        return {"compared": False, "counts": {"new": 0, "resolved": 0, "changed": 0, "unchanged": 0}, "entries": []}
+        return {"compared": False, "counts": {k: 0 for k in COUNT_KEYS}, "entries": []}
     pf, cf = prev.get("findings", {}), cur.get("findings", {})
     entries, unchanged = [], 0
     for fid in sorted(set(pf) | set(cf)):
         if fid in cf and fid not in pf:
             f, change, causes = cf[fid], "new", explain_new(prev, cur, cf[fid])
         elif fid in pf and fid not in cf:
-            f, change, causes = pf[fid], "resolved", explain_resolved(prev, cur, pf[fid])
+            f = pf[fid]
+            causes = out_of_scope(cur, f)
+            change = "out-of-scope" if causes else "resolved"
+            causes = causes or explain_resolved(prev, cur, f)
         else:
             causes = explain_changed(prev, cur, pf[fid], cf[fid])
             if not causes:
@@ -202,11 +213,12 @@ def diff(prev, cur):
         entries.append({"id": fid, "change": change, "scope": f["scope"], "project": f["project"],
                         "ecosystem": f["ecosystem"], "package": f["package"], "advisory": f["advisory"],
                         "priority": f["priority"], "causes": causes})
-    order = {"new": 0, "changed": 1, "resolved": 2}
+    order = {"new": 0, "changed": 1, "resolved": 2, "out-of-scope": 3}
     entries.sort(key=lambda e: (order[e["change"]], e["ecosystem"].lower(), norm_name(e["ecosystem"], e["package"]),
                                 e["advisory"], e["scope"], e["project"] or "", e["id"]))
     counts = {"new": sum(e["change"] == "new" for e in entries), "resolved": sum(e["change"] == "resolved" for e in entries),
-              "changed": sum(e["change"] == "changed" for e in entries), "unchanged": unchanged}
+              "changed": sum(e["change"] == "changed" for e in entries),
+              "out_of_scope": sum(e["change"] == "out-of-scope" for e in entries), "unchanged": unchanged}
     return {"compared": True, "counts": counts, "entries": entries}
 
 

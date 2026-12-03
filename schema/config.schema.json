@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PermissionLabs/security-checker/schema/config.schema.json",
+  "title": "security-checker saved project list",
+  "description": "<state>/config.json, written only by skills/security-checker/scripts/setup.py. Stays on the user's machine. Paths are absolute and normalized.",
+  "type": "object",
+  "required": ["schema_version", "projects", "scan_roots", "updated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "projects": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["name", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/name"},
+          "path": {"$ref": "#/$defs/path"}
+        }
+      }
+    },
+    "scan_roots": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["path", "depth"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"$ref": "#/$defs/path"},
+          "depth": {"type": "integer", "minimum": 0, "maximum": 5}
+        }
+      }
+    },
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "path": {"type": "string", "minLength": 1, "maxLength": 4096}
+  }
+}

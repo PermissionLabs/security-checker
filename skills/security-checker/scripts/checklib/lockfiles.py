@@ -548,12 +548,36 @@ MANIFEST_NAMES = {
 }
 
 
+ECOSYSTEM_BY_NAME = {
+    "package.json": "npm", "package-lock.json": "npm", "npm-shrinkwrap.json": "npm", "pnpm-lock.yaml": "npm",
+    "yarn.lock": "npm", "bun.lock": "npm", "bun.lockb": "npm",
+    "uv.lock": "PyPI", "poetry.lock": "PyPI", "Pipfile.lock": "PyPI", "Pipfile": "PyPI", "pyproject.toml": "PyPI",
+    "go.mod": "Go", "go.sum": "Go", "Cargo.lock": "crates.io", "Cargo.toml": "crates.io",
+    "gradle.lockfile": "Maven", "build.gradle": "Maven", "build.gradle.kts": "Maven", "pom.xml": "Maven",
+    "Gemfile.lock": "RubyGems", "Gemfile": "RubyGems", "composer.lock": "Packagist", "composer.json": "Packagist",
+}
+
+
+def _is_requirements(name: str) -> bool:
+    return name.startswith("requirements") and name.endswith(".txt")
+
+
+def manifest_names(names) -> list[str]:
+    """Supported lockfile/manifest names among `names` (file names only)."""
+    return sorted(n for n in names if n in MANIFEST_NAMES or _is_requirements(n))
+
+
+def ecosystems_for(names) -> list[str]:
+    """Ecosystems implied by file names alone; nothing is opened or read."""
+    return sorted({"PyPI" if _is_requirements(n) else ECOSYSTEM_BY_NAME[n] for n in manifest_names(names)})
+
+
 def looks_like_project(path: str) -> bool:
     try:
-        names = set(os.listdir(path))
+        names = os.listdir(path)
     except OSError:
         return False
-    return bool(names & MANIFEST_NAMES) or any(n.startswith("requirements") and n.endswith(".txt") for n in names)
+    return bool(manifest_names(names))
 
 
 def scan_project(proj: str) -> dict:

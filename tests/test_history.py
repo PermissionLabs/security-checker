@@ -83,7 +83,10 @@ class HistoryTests(unittest.TestCase):
         rep, _, s2, _ = check(self.items, self.projects + [("api", other)], prev=s1)
         self.assertEqual(codes(rep, "new"), {("scfx-http", "api", "project_added")})
         rep, _, _, _ = check(self.items, [("api", other)], prev=s2)
-        self.assertEqual(codes(rep, "resolved"), {("scfx-http", "web", "project_removed")})
+        # A project that leaves the scope is "out of scope", never "resolved".
+        self.assertEqual(codes(rep, "resolved"), set())
+        self.assertEqual(codes(rep, "out-of-scope"), {("scfx-http", "web", "out_of_scope")})
+        self.assertEqual(rep["changes"]["counts"]["out_of_scope"], 1)
 
     def test_advisory_content_changed(self):
         _, _, s1, _ = check(self.items, self.projects)

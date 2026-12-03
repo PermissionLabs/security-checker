@@ -7,7 +7,7 @@
   "required": ["report_version", "header", "scope", "summary", "changes", "findings", "actions", "unchecked", "quarantined"],
   "additionalProperties": false,
   "properties": {
-    "report_version": {"const": "1.0"},
+    "report_version": {"const": "1.1"},
     "header": {
       "type": "object",
       "required": ["generated_at", "evaluated_on", "previous_run", "tool", "input"],
@@ -63,11 +63,12 @@
     },
     "scope": {
       "type": "object",
-      "required": ["machine", "projects"],
+      "required": ["machine", "projects", "project_source"],
       "additionalProperties": false,
       "properties": {
         "machine": {"type": "boolean"},
-        "projects": {"type": "array", "items": {"$ref": "#/$defs/project_label"}}
+        "projects": {"type": "array", "items": {"$ref": "#/$defs/project_label"}},
+        "project_source": {"enum": ["config", "flags", "none"]}
       }
     },
     "summary": {
@@ -88,12 +89,13 @@
         "compared": {"type": "boolean"},
         "counts": {
           "type": "object",
-          "required": ["new", "resolved", "changed", "unchanged"],
+          "required": ["new", "resolved", "changed", "out_of_scope", "unchanged"],
           "additionalProperties": false,
           "properties": {
             "new": {"type": "integer", "minimum": 0},
             "resolved": {"type": "integer", "minimum": 0},
             "changed": {"type": "integer", "minimum": 0},
+            "out_of_scope": {"type": "integer", "minimum": 0},
             "unchanged": {"type": "integer", "minimum": 0}
           }
         },
@@ -174,7 +176,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {"$ref": "#/$defs/finding_id"},
-        "change": {"enum": ["new", "resolved", "changed"]},
+        "change": {"enum": ["new", "resolved", "changed", "out-of-scope"]},
         "scope": {"$ref": "#/$defs/scope"},
         "project": {"$ref": "#/$defs/project_or_null"},
         "ecosystem": {"type": "string", "maxLength": 40},
@@ -189,7 +191,7 @@
             "required": ["code", "text"],
             "additionalProperties": false,
             "properties": {
-              "code": {"enum": ["advisory_added", "version_changed", "project_added", "project_removed", "scope_added",
+              "code": {"enum": ["advisory_added", "version_changed", "project_added", "out_of_scope", "scope_added",
                                 "scope_removed", "advisory_changed", "advisory_removed", "eol_reached",
                                 "runtime_data_changed", "other"]},
               "text": {"type": "string", "maxLength": 400}

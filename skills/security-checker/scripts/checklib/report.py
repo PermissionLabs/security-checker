@@ -12,12 +12,13 @@ import re
 
 from .evaluate import PRIORITIES, PRIORITY_RANK, norm_name
 
-REPORT_VERSION = "1.0"
+REPORT_VERSION = "1.1"
 SCOPES = ("machine", "project")
 CAT_LABEL = {"malicious-package": "malicious package", "dependency-vuln": "dependency vulnerability",
              "crypto-library": "crypto library", "runtime-eol": "runtime EOL", "runtime-outdated": "runtime outdated",
              "os-browser": "OS/browser", "config": "config"}
-CHANGE_LABEL = {"new": "new", "resolved": "resolved", "changed": "changed"}
+CHANGE_LABEL = {"new": "new", "resolved": "resolved", "changed": "changed", "out-of-scope": "out of scope"}
+SOURCE_LABEL = {"config": "saved project list", "flags": "command-line flags", "none": "none saved"}
 
 
 def summary(findings):
@@ -109,7 +110,9 @@ def code(s, limit=200) -> str:
 
 
 def _where(scope, project):
-    return "machine" if scope == "machine" else f"project:{esc(project, 80)}"
+    if scope == "machine":
+        return "machine"
+    return f"project:{esc(project, 80)}" if project else "project"
 
 
 def _kev_epss(f):
@@ -145,7 +148,8 @@ def render_md(report) -> str:
              f" · advisories: {inp['advisories']} · runtime table: {esc(inp.get('runtimes_as_of') or 'none')}")
     proj = report["scope"]["projects"]
     L.append(f"- Scope: machine {'included' if report['scope']['machine'] else 'excluded'} · projects: {len(proj)}"
-             + (f" ({', '.join(esc(p, 60) for p in proj)})" if proj else ""))
+             + (f" ({', '.join(esc(p, 60) for p in proj)})" if proj else "")
+             + f" · project list: {SOURCE_LABEL[report['scope']['project_source']]}")
     if osv["enabled"]:
         L.append(f"- Online OSV: on — sent {osv['packages_sent']} package name/version(s) to api.osv.dev (no paths, hostnames or project names)"
                  + (f", error: {esc(osv['error'])}" if osv.get("error") else ""))
@@ -169,7 +173,8 @@ def render_md(report) -> str:
         L += ["First run: no previous run to compare with.", ""]
     else:
         c = ch["counts"]
-        L.append(f"new {c['new']} · resolved {c['resolved']} · changed {c['changed']} · unchanged {c['unchanged']}")
+        L.append(f"new {c['new']} · resolved {c['resolved']} · changed {c['changed']} · out of scope {c['out_of_scope']}"
+                 f" · unchanged {c['unchanged']}")
         L.append("")
         groups = {}
         for e in ch["entries"]:

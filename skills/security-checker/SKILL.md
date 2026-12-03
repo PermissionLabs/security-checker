@@ -14,6 +14,24 @@ This skill only checks and suggests. It never fixes anything on its own. By defa
 
 `<skill-dir>` is the folder that holds this SKILL.md. The state folder (`<state>`) defaults to `~/Library/Application Support/security-checker` on macOS, `~/.local/state/security-checker` (or `$XDG_STATE_HOME`) on Linux, and `%LOCALAPPDATA%\security-checker` on Windows. Change it with `--state-dir` or `SECURITY_CHECKER_STATE_DIR`. A state folder inside this repo or inside a project being checked is refused.
 
+## First run / project list
+
+Every run checks the same scope: the machine plus the project list saved in `<state>/config.json`. Claude Code, Codex and Antigravity share this state folder, so they share the list. Only `setup.py` writes it; **never edit `config.json` by hand.**
+
+```sh
+python3 <skill-dir>/scripts/setup.py --list                       # what is saved
+python3 <skill-dir>/scripts/setup.py --discover [--root DIR] [--depth N] [--json]
+python3 <skill-dir>/scripts/setup.py --add <folder> [--add <folder> ...] [--name NAME]
+python3 <skill-dir>/scripts/setup.py --remove <folder|name>
+python3 <skill-dir>/scripts/setup.py --add-root <folder> [--depth N]   # re-scanned on every run
+python3 <skill-dir>/scripts/setup.py --remove-root <folder>
+```
+
+- **No list saved and a person is present** (before the first check): run `setup.py --discover`, show its numbered list (name, path, ecosystems, last modified), and ask which ones to check. In Claude Code you may use the question UI; in Codex and Antigravity, ask with the numbered list in chat. Then save the chosen ones with `setup.py --add` (one `--add` per folder). If the person picks none, carry on with the machine only. `--discover` only looks at file names in `~/Developer`, `~/code`, `~/projects`, `~/src`, `~/work`, `~/repos` and `~/dev`; scan other folders only when the person names them (`--root`).
+- **Scheduled or unattended runs:** never ask. Use the saved list as is. If none is saved, check the machine only; the report says so under "Not checked".
+- **"Also check ~/code/x"** → `setup.py --add ~/code/x`, then run the check. **"Stop checking x"** → `setup.py --remove x`. **"Check everything under ~/work"** → `setup.py --add-root ~/work`.
+- A one-off "check this folder" uses `--project` / `--scan-root` for that run only and does not change the saved list.
+
 ## What to run, and when (keep this order)
 
 1. **Fetch and verify** — run this first, every time.
@@ -29,10 +47,13 @@ This skill only checks and suggests. It never fixes anything on its own. By defa
 
    | User asks for | Arguments |
    |---|---|
-   | "check my computer" | (default: machine only) |
-   | a specific project | `--project <folder>` or `--project name=<folder>` (repeatable) |
-   | many projects at once | `--scan-root <parent folder> [--scan-depth 2]` |
-   | projects only | add `--no-machine` to the above |
+   | "run a security check" | (default: machine + saved project list) |
+   | a specific project, this run only | `--project <folder>` or `--project name=<folder>` (repeatable) |
+   | many projects at once, this run only | `--scan-root <parent folder> [--scan-depth 2]` |
+   | the machine only | `--no-config` |
+   | projects only | add `--no-machine` |
+
+   `--project` or `--scan-root` replace the saved list for that run. A saved folder that no longer exists is listed under "Not checked", not dropped.
 
    ```sh
    python3 <skill-dir>/scripts/local_check.py --verified-dir <path from step 1> [--project ...] [--scan-root ...] [--no-machine]
@@ -51,8 +72,8 @@ This skill only checks and suggests. It never fixes anything on its own. By defa
    machine: urgent N · high N · normal N · low N / project: urgent N · high N · normal N · low N
 
    ## Changes (since the last run)
-   new N · resolved N · changed N · unchanged N   (on a first run: "First run: nothing to compare")
-   - [new|resolved|changed] <ecosystem> <package> <advisory> — where: <machine, project:name …> — reason: <reason>
+   new N · resolved N · changed N · out of scope N · unchanged N   (on a first run: "First run: nothing to compare")
+   - [new|resolved|changed|out of scope] <ecosystem> <package> <advisory> — where: <machine, project:name …> — reason: <reason>
 
    ## Machine
    - [priority] <category> <package> <installed version> → <fixed/target version> (<advisory>, plus KEV/EPSS if present)
@@ -71,7 +92,8 @@ This skill only checks and suggests. It never fixes anything on its own. By defa
    ```
 
    - Keep priorities in the order urgent → high → normal → low. If there are many findings, list every urgent and high one; for normal and low give the count and the top few, then write "See report.md for the rest".
-   - Copy reasons word for word from report.md ("new advisory added to the feed", "installed version changed (x→y)", "project added" / "project removed", "advisory updated (…)", "runtime reached EOL", etc.).
+   - Copy reasons word for word from report.md ("new advisory added to the feed", "installed version changed (x→y)", "project added", "project no longer checked", "advisory updated (…)", "runtime reached EOL", etc.).
+   - "out of scope" means the project (or the machine) was not checked this run, so its old findings are not known to be fixed. Never call them resolved.
    - If the same package is on the machine and in several projects, keep it on one line and list every location (report.md already groups them).
    - If the report says "UNVERIFIED development input", put that at the very top.
 
@@ -93,6 +115,7 @@ While it runs, standard error shows `[online-osv] on …` and the number of pack
 - Never post check results, installed package lists or paths to an outside service, issue or chat. If the user wants to share them, first show what they contain. Never commit state files or reports to a repo.
 - If there are "quarantined items", treat them as possible feed tampering and say so.
 - If verification fails, schema validation fails, or `verification.json` does not match, stop without producing check results.
+- Change the saved project list only with `setup.py`, and only for what the person asked. Never ask about the project list during a scheduled or unattended run.
 
 ## Reference
 

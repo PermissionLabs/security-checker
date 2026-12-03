@@ -26,7 +26,11 @@ You are installing the `security-checker` skill for the user. Follow these steps
    ```
    If it exits non-zero, stop and show the user the error. Do not retry without verification.
 
-5. **Tell the user it is ready**, and that they can say "run a security check" (or name a project folder) at any time.
+5. **Set up the project list** (skip if `python3 <skill-dir>/scripts/setup.py --list` already shows one). Run `python3 <skill-dir>/scripts/setup.py --discover`, show the user its numbered list, and ask which projects to check every time (Claude Code may use its question UI; Codex and Antigravity ask with the numbered list in chat). Save the chosen ones with `setup.py --add <path>` (one `--add` per folder). Never edit `config.json` by hand. If the user picks none, the check covers the machine only.
+
+6. **Offer a daily check** (do not set one up unless the user says yes). Use the tool's own scheduler with the prompt "run a security check": Claude Code, a scheduled task (`/schedule` or the desktop app's scheduled tasks); Codex, an automation; Antigravity, its scheduling feature if it has one, otherwise tell the user it is not available there. The schedule must run on this computer, since a cloud-hosted run cannot see the local machine or projects. Scheduled runs never ask questions; they use the saved project list.
+
+7. **Tell the user it is ready**, and that they can say "run a security check" at any time, or "also check ~/code/x" to add a project to the list.
 
 To update later, run this same file again.
 
