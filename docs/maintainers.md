@@ -79,23 +79,12 @@ Limits: verification needs the GitHub CLI (`gh`); offline verification also uses
 
 Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh release verify` → `gh release verify-asset` → `gh attestation verify --signer-workflow …/release-prep.yml` → schema plus matching `repo`/`tag`/`feed_date` → no older than 14 days. If any step fails, downloaded files are deleted and the script stops with exit code 2. On success it writes `verification.json` (with sha256), and `local_check.py` reads a feed only when its hash matches that record.
 
-### Publishing (done by a person)
+### Daily flow
 
-```sh
-# 1) build assets + attestation (CI)
-gh workflow run release-prep.yml -R PermissionLabs/security-checker -f date=YYYY-MM-DD
-gh run list -R PermissionLabs/security-checker --workflow release-prep.yml --limit 1
-gh run download <RUN_ID> -R PermissionLabs/security-checker -n release-assets -D dist/
-# 2) check the downloaded files
-gh attestation verify dist/vYYYY.MM.DD/advisories.json -R PermissionLabs/security-checker \
-  --signer-workflow PermissionLabs/security-checker/.github/workflows/release-prep.yml
-# 3) attach assets to a draft release, then publish (immutable releases must be on)
-gh release create vYYYY.MM.DD -R PermissionLabs/security-checker --draft --title vYYYY.MM.DD \
-  --notes-file dist/vYYYY.MM.DD/release-notes.md \
-  dist/vYYYY.MM.DD/advisories.json dist/vYYYY.MM.DD/release-notes.md dist/vYYYY.MM.DD/SHA256SUMS
-gh release edit vYYYY.MM.DD -R PermissionLabs/security-checker --draft=false
-gh release verify vYYYY.MM.DD -R PermissionLabs/security-checker
-```
+1. The maintainer's machine collects (`python3 -m collector run --date YYYY-MM-DD`), with X findings added to `inputs/manual.yaml` first (see [x-discovery.md](x-discovery.md)).
+2. The feed goes to an `agent/feed-YYYY-MM-DD` branch and a pull request.
+3. A person approves the merge. The push to `main` that changes `feed/*.json` starts `release-prep.yml`, which runs the tests, builds the assets, attests them and publishes `vYYYY.MM.DD` (draft with assets first, then published, so it is immutable).
+4. Re-run by hand if needed: `gh workflow run release-prep.yml -R PermissionLabs/security-checker -f date=YYYY-MM-DD`. An existing tag is never re-published.
 
 ## Command safety
 
@@ -116,8 +105,8 @@ gh release verify vYYYY.MM.DD -R PermissionLabs/security-checker
 ## CI
 
 - `ci.yml`: unit tests, feed schema validation, leak check, gitleaks (pinned `go install`).
-- `daily-collect.yml`: once a day, collect → validate → leak check → release-notes preview (job summary) → commit `feed/`. Permissions: `contents: write` only.
-- `release-prep.yml`: manual. Build assets → `actions/attest` → upload artifact. Permissions: `contents: read`, `id-token: write`, `attestations: write`. It does not create tags or releases.
+- Daily collection runs on the maintainer's machine (`python3 -m collector run`), and the feed lands on `main` through a reviewed pull request. There is no scheduled collector in CI.
+- `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → build assets → `actions/attest` → publish the release. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
 - Every action is pinned to a commit SHA, and the default workflow permissions are `{}`.
 
 ## Tests

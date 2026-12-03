@@ -10,7 +10,7 @@
 
 **A daily, signed security feed, and an agent skill that checks your machine and projects against it.**
 
-[![daily feed](https://github.com/PermissionLabs/security-checker/actions/workflows/daily-collect.yml/badge.svg)](https://github.com/PermissionLabs/security-checker/actions/workflows/daily-collect.yml)
+[![release](https://github.com/PermissionLabs/security-checker/actions/workflows/release-prep.yml/badge.svg)](https://github.com/PermissionLabs/security-checker/actions/workflows/release-prep.yml)
 [![latest release](https://img.shields.io/github/v/release/PermissionLabs/security-checker?label=feed&color=2ea44f)](https://github.com/PermissionLabs/security-checker/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776AB)
@@ -91,7 +91,7 @@ The daily release only has what is new that day, so by default the skill checks 
 
 ## The feed
 
-A new release, `vYYYY.MM.DD`, comes out every day that has new items.
+A new release, `vYYYY.MM.DD`, comes out every day that has new items. The maintainer researches and assembles each feed, it is reviewed in a pull request, and a GitHub Actions workflow signs and publishes it once it is merged.
 
 | Asset | For |
 |---|---|

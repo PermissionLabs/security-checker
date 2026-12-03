@@ -1,36 +1,27 @@
 name: release-prep
 
-# Builds, attests (Sigstore, keyless) and publishes the daily release.
-# Called by daily-collect.yml after the feed commit; can also be run by hand.
+# Signs and publishes the daily release. It does not collect anything:
+# the feed is researched and assembled locally by the maintainer, reviewed in a
+# pull request, and this workflow runs once that feed lands on main.
 # The receiving skill verifies with:
 #   gh attestation verify advisories.json -R PermissionLabs/security-checker \
 #     --signer-workflow PermissionLabs/security-checker/.github/workflows/release-prep.yml
 
 on:
-  workflow_call:
-    inputs:
-      date:
-        required: true
-        type: string
-      ref:
-        required: true
-        type: string
+  push:
+    branches: [main]
+    paths: ["feed/*.json"]
   workflow_dispatch:
     inputs:
       date:
-        description: "Feed date (YYYY-MM-DD)"
-        required: true
-        type: string
-      ref:
-        description: "Commit or branch that contains feed/<date>.json"
+        description: "Feed date (YYYY-MM-DD); empty = newest feed file on main"
         required: false
-        default: main
         type: string
 
 permissions: {}
 
 concurrency:
-  group: release-${{ inputs.date }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -41,9 +32,19 @@ jobs:
       contents: write # create the tag and release
       id-token: write # Sigstore OIDC for the attestation
       attestations: write
-    env:
-      FEED_DATE: ${{ inputs.date }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pick feed date
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          FEED_DATE="${INPUT_DATE}"
+          if [ -z "${FEED_DATE}" ]; then
+            FEED_DATE="$(ls feed/ | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | sort | tail -1 | cut -c1-10)"
+          fi
+          echo "FEED_DATE=${FEED_DATE}" >> "$GITHUB_ENV"
       - name: Validate input
         run: |
           if ! printf '%s' "${FEED_DATE}" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
@@ -51,10 +52,6 @@ jobs:
             exit 1
           fi
           echo "TAG=v$(printf '%s' "${FEED_DATE}" | tr - .)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
