@@ -21,6 +21,12 @@ refuses advisories.json without a matching record.
 the cache yet (one GitHub API call lists the releases), each with the same
 checks as above.
 
+Same-day re-releases: if GitHub publishes vYYYY.MM.DD but never creates its
+release attestation, the release workflow publishes vYYYY.MM.DD.N instead.
+For each feed date the highest .N is tried first; the first tag of that date
+that passes every check is used and the others are "superseded". If no tag
+of the latest date verifies, the exit status is 2.
+
 No data is sent anywhere except the GitHub requests needed to download and
 verify the public release.
 """
@@ -46,7 +52,7 @@ from checklib.paths import default_state_dir  # noqa: E402
 REPO = "PermissionLabs/security-checker"
 SIGNER_WORKFLOW = f"{REPO}/.github/workflows/release-prep.yml"
 ASSETS = ("advisories.json", "release-notes.md", "SHA256SUMS")
-TAG_RE = re.compile(r"^v(\d{4})\.(\d{2})\.(\d{2})(?:\.\d+)?$")
+TAG_RE = re.compile(r"v(\d{4})\.(\d{2})\.(\d{2})(?:\.([1-9]\d?))?")  # use with fullmatch
 UA = "security-checker-skill/0.1"
 DEFAULT_STATE = default_state_dir()
 SCHEMA_PATH = os.path.join(os.path.dirname(HERE), "schema", "feed.schema.json")
@@ -84,8 +90,33 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def parse_tag(tag):
+    """(feed date, re-release number) for a valid tag, else None.
+    vYYYY.MM.DD is number 0, vYYYY.MM.DD.N is number N."""
+    m = TAG_RE.fullmatch(tag or "")
+    if not m:
+        return None
+    try:
+        d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+    return d, int(m.group(4) or 0)
+
+
+def tags_by_date(tags):
+    """{feed date: [tags, highest .N first]} for valid tags."""
+    out = {}
+    for t in set(tags):
+        p = parse_tag(t)
+        if p:
+            out.setdefault(p[0], []).append(t)
+    for d in out:
+        out[d].sort(key=lambda t: parse_tag(t)[1], reverse=True)
+    return out
+
+
 def list_tags(downloader=None):
-    """Tags of published releases (newest first, up to 100)."""
+    """Tags of published releases (up to 100)."""
     import tempfile
     dl = downloader or default_downloader
     with tempfile.TemporaryDirectory() as td:
@@ -93,38 +124,43 @@ def list_tags(downloader=None):
         dl(f"https://api.github.com/repos/{REPO}/releases?per_page=100", p)
         with open(p) as f:
             data = json.load(f)
-    return [r.get("tag_name", "") for r in data if isinstance(r, dict) and TAG_RE.match(r.get("tag_name", ""))]
+    return [r.get("tag_name", "") for r in data
+            if isinstance(r, dict) and not r.get("draft") and parse_tag(r.get("tag_name", ""))]
+
+
+def latest_date_tags(tags):
+    """Tags of the newest feed date, highest .N first. (The feed date can be
+    a day ahead of the UTC date, so future dates are not filtered here.)"""
+    groups = tags_by_date(tags)
+    if not groups:
+        raise VerificationError("no release found")
+    return groups[max(groups)]
+
+
+def backfill_groups(tags, today, days, cached, skip=()):
+    """[(feed date, [tags, highest .N first])] within the window, oldest date
+    first. A date is left out when any of its tags is cached or in skip."""
+    out = []
+    for d, group in sorted(tags_by_date(tags).items()):
+        if not 0 <= (today - d).days <= days:
+            continue
+        if any(t in cached or t in skip for t in group):
+            continue
+        out.append((d, group))
+    return out
 
 
 def backfill_tags(tags, today, days, cached):
-    """Tags within the window that are not cached yet, oldest first."""
-    out = []
-    for t in tags:
-        m = TAG_RE.match(t)
-        if not m or t in cached:
-            continue
-        d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        if 0 <= (today - d).days <= days:
-            out.append(t)
-    return sorted(set(out))
-
-
-def latest_tag(downloader=None):
-    import tempfile
-    dl = downloader or default_downloader
-    with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, "latest.json")
-        dl(f"https://api.github.com/repos/{REPO}/releases/latest", p)
-        with open(p) as f:
-            return json.load(f).get("tag_name", "")
+    """Tags within the window that are not cached yet, oldest date first."""
+    return [t for _, group in backfill_groups(tags, today, days, cached) for t in group]
 
 
 def verify_release(tag, dest_root, runner=default_runner, downloader=default_downloader,
                    max_age_days=14, today=None):
-    m = TAG_RE.match(tag or "")
-    if not m:
+    parsed = parse_tag(tag)
+    if not parsed:
         raise VerificationError("invalid tag format")
-    tag_date = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    tag_date = parsed[0]
     today = today or datetime.now(timezone.utc).date()
     if (today - tag_date).days > max_age_days:
         raise VerificationError(f"release older than {max_age_days} days")
@@ -183,9 +219,30 @@ def verify_release(tag, dest_root, runner=default_runner, downloader=default_dow
     return dest, record
 
 
+def verify_date(group, state, dest_root, max_age_days, verify=None):
+    """Try the tags of one feed date, highest .N first, until one passes every
+    check. Returns (tag, dest, record, superseded, errors); tag is None when
+    none verified. Only a fully verified release is cached."""
+    verify = verify or verify_release
+    errors = []
+    for i, t in enumerate(group):
+        try:
+            d, r = verify(t, dest_root, max_age_days=max_age_days)
+            feedcache.add(state, os.path.join(d, "advisories.json"), r["sha256"])
+        except VerificationError as e:
+            errors.append((t, str(e)))
+            continue
+        except Exception as e:  # network errors etc.: this tag is not used
+            errors.append((t, type(e).__name__))
+            continue
+        superseded = [x for x, _ in errors] + group[i + 1:]
+        return t, d, r, superseded, []
+    return None, None, None, [], errors
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--tag", help="vYYYY.MM.DD (default: latest release)")
+    p.add_argument("--tag", help="vYYYY.MM.DD[.N] (default: latest release)")
     p.add_argument("--state-dir", default=DEFAULT_STATE, help="local state folder (releases/ and feed-cache/)")
     p.add_argument("--dest", default=None, help="release folder (default: <state-dir>/releases)")
     p.add_argument("--max-age-days", type=int, default=14)
@@ -194,34 +251,53 @@ def main(argv=None):
     a = p.parse_args(argv)
     state = os.path.expanduser(a.state_dir)
     dest_root = os.path.expanduser(a.dest or os.path.join(state, "releases"))
+    today = datetime.now(timezone.utc).date()
+    tags = None
     try:
-        tag = a.tag or latest_tag()
-        dest, rec = verify_release(tag, dest_root, max_age_days=a.max_age_days)
-        feedcache.add(state, os.path.join(dest, "advisories.json"), rec["sha256"])
+        if a.tag:
+            group = [a.tag]  # an explicit tag is the only candidate
+        else:
+            tags = list_tags()
+            group = latest_date_tags(tags)
     except VerificationError as e:
         print(f"Verification failed: {e}. Stopping the check.", file=sys.stderr)
         return 2
     except Exception as e:  # network errors etc. are also a stop
         print(f"Verification failed ({type(e).__name__}). Stopping the check.", file=sys.stderr)
         return 2
-    print(f"Verified: {rec['tag']} ({', '.join(rec['checks'])})")
+    tag, dest, rec, superseded, errors = verify_date(group, state, dest_root, a.max_age_days)
+    if tag:
+        print(f"Verified: {rec['tag']} ({', '.join(rec['checks'])})")
+        for t in superseded:
+            print(f"Superseded: {t} (another release of the same date verified)")
+    else:
+        for t, why in errors:
+            print(f"Verification failed: {t}: {why}.", file=sys.stderr)
+        if a.backfill_days <= 0:
+            print("Stopping the check.", file=sys.stderr)
+            return 2
     if a.backfill_days > 0:
-        today = datetime.now(timezone.utc).date()
         try:
-            todo = backfill_tags(list_tags(), today, a.backfill_days,
-                                 {t for t in [tag] if feedcache.has(state, t)})
+            if tags is None:
+                tags = list_tags()
+            todo = backfill_groups(tags, today, a.backfill_days,
+                                   {t for g in tags_by_date(tags).values() for t in g if feedcache.has(state, t)},
+                                   skip=group)
         except Exception as e:  # listing failure only skips the backfill
             print(f"Could not list releases for backfill ({type(e).__name__}). Only the latest release was cached.", file=sys.stderr)
             todo = []
-        for t in todo:
-            if feedcache.has(state, t):
-                continue
-            try:
-                d, r = verify_release(t, dest_root, max_age_days=a.backfill_days)
-                feedcache.add(state, os.path.join(d, "advisories.json"), r["sha256"])
+        for d, g in todo:
+            t, _, _, sup, errs = verify_date(g, state, dest_root, a.backfill_days)
+            if t:
                 print(f"Backfill verified: {t}")
-            except Exception as e:  # a failed backfill release is skipped, never cached
-                print(f"Backfill verification failed: {t} ({type(e).__name__}). This release was not cached.", file=sys.stderr)
+                for x in sup:
+                    print(f"Backfill superseded: {x} (another release of {d.isoformat()} verified)")
+            else:  # a failed date is skipped, never cached; other dates go on
+                for x, why in errs:
+                    print(f"Backfill verification failed: {x} ({why}). This release was not cached.", file=sys.stderr)
+    if not tag:
+        print("The latest release did not verify. Stopping the check.", file=sys.stderr)
+        return 2
     print(dest)
     return 0
 

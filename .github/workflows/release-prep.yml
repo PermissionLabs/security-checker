@@ -27,7 +27,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write # create the tag and release
       id-token: write # Sigstore OIDC for the attestation
@@ -51,16 +51,58 @@ jobs:
             echo "invalid date" >&2
             exit 1
           fi
-          echo "TAG=v$(printf '%s' "${FEED_DATE}" | tr - .)" >> "$GITHUB_ENV"
+          echo "BASE_TAG=v$(printf '%s' "${FEED_DATE}" | tr - .)" >> "$GITHUB_ENV"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - name: Unit tests
         run: python -m unittest discover -s tests
+      # vYYYY.MM.DD first. If that tag is published but GitHub never created its
+      # release attestation (e.g. a 5xx while publishing), immutable releases
+      # cannot be re-published under the same tag, so use vYYYY.MM.DD.N.
+      - name: Choose tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          err="${RUNNER_TEMP}/gh-view.err"
+          TAG=""
+          for n in "" 1 2 3 4 5 6 7 8 9; do
+            t="${BASE_TAG}${n:+.${n}}"
+            if is_draft="$(gh release view "${t}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>"${err}")"; then
+              if [ "${is_draft}" = "true" ]; then
+                echo "Removing unpublished draft ${t} left by an earlier failed run." >> "$GITHUB_STEP_SUMMARY"
+                gh release delete "${t}" -R "${GITHUB_REPOSITORY}" --yes
+                TAG="${t}"
+                break
+              fi
+              if gh release verify "${t}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+                 { sleep 10; gh release verify "${t}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; }; then
+                echo "${t} is already released and verified; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+                echo "SKIP=1" >> "$GITHUB_ENV"
+                exit 0
+              fi
+              echo "${t} is published but has no release attestation; trying the next tag." >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if grep -qi 'not found' "${err}"; then
+              TAG="${t}"
+              break
+            fi
+            cat "${err}" >&2
+            echo "Could not look up release ${t}." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          done
+          if [ -z "${TAG}" ]; then
+            echo "No free tag left for ${FEED_DATE} (${BASE_TAG} to ${BASE_TAG}.9)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Releasing as ${TAG}." >> "$GITHUB_STEP_SUMMARY"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
       - name: Build release assets
+        if: env.SKIP != '1'
         run: |
           set +e
-          python -m collector release --date "${FEED_DATE}" --out dist
+          python -m collector release --date "${FEED_DATE}" --tag "${TAG}" --out dist
           rc=$?
           set -e
           if [ "$rc" -eq 3 ]; then
@@ -74,27 +116,46 @@ jobs:
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
-            dist/v*/advisories.json
-            dist/v*/release-notes.md
-            dist/v*/SHA256SUMS
+            dist/${{ env.TAG }}/advisories.json
+            dist/${{ env.TAG }}/release-notes.md
+            dist/${{ env.TAG }}/SHA256SUMS
       - name: Publish release (draft with assets, then publish so it becomes immutable)
         if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if is_draft="$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>/dev/null)"; then
-            if [ "${is_draft}" = "true" ]; then
-              echo "Removing unpublished draft ${TAG} left by an earlier failed run." >> "$GITHUB_STEP_SUMMARY"
-              gh release delete "${TAG}" -R "${GITHUB_REPOSITORY}" --yes
-            else
-              echo "${TAG} already exists; releases are immutable, not re-publishing." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          fi
           d="dist/${TAG}"
           gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" --draft --target "$(git rev-parse HEAD)" \
             --title "${TAG}" --notes-file "${d}/release-notes.md" \
             "${d}/advisories.json" "${d}/release-notes.md" "${d}/SHA256SUMS"
-          gh release edit "${TAG}" -R "${GITHUB_REPOSITORY}" --draft=false
-          gh release verify "${TAG}" -R "${GITHUB_REPOSITORY}"
-          echo "Published ${TAG}." >> "$GITHUB_STEP_SUMMARY"
+          # Publishing can return 5xx although the release was published.
+          if ! gh release edit "${TAG}" -R "${GITHUB_REPOSITORY}" --draft=false; then
+            echo "::warning::gh release edit failed; checking whether ${TAG} was published anyway."
+          fi
+          state=""
+          for i in $(seq 0 12); do
+            if [ "$i" -gt 0 ]; then sleep 10; fi
+            state="$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft,isImmutable \
+              --jq '"\(.isDraft) \(.isImmutable)"' 2>/dev/null || true)"
+            if [ "${state}" = "false true" ]; then break; fi
+          done
+          if [ "${state}" != "false true" ]; then
+            echo "${TAG} is not published and immutable (isDraft isImmutable: ${state:-unknown})." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # The release attestation is created asynchronously after publishing.
+          for i in $(seq 0 12); do
+            if [ "$i" -gt 0 ]; then sleep 15; fi
+            if gh release verify "${TAG}" -R "${GITHUB_REPOSITORY}"; then
+              echo "Published ${TAG}." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          case "${TAG}" in
+            "${BASE_TAG}") NEXT="${BASE_TAG}.1" ;;
+            *) NEXT="${BASE_TAG}.$(( ${TAG##*.} + 1 ))" ;;
+          esac
+          msg="release attestation missing for ${TAG}; re-run the workflow to publish ${NEXT}"
+          echo "::error::${msg}"
+          echo "${msg}" >> "$GITHUB_STEP_SUMMARY"
+          exit 1

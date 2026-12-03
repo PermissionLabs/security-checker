@@ -1,7 +1,7 @@
 """CLI:
   python3 -m collector run      [--date YYYY-MM-DD] [--sources a,b] [--with-nvd]
   python3 -m collector validate feed/YYYY-MM-DD.json [...]
-  python3 -m collector release  --date YYYY-MM-DD [--out dist]
+  python3 -m collector release  --date YYYY-MM-DD [--tag vYYYY.MM.DD[.N]] [--out dist]
 Exit codes: 0 ok, 1 error, 3 release: feed has no items (no release).
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datetime import date
 from checklib.jsonschema_lite import validate
 
 from . import REPO_ROOT
-from .release import build
+from .release import build, check_tag
 from .run import ALL_SOURCES, collect, load_schema, summarize, write_feed
 
 
@@ -38,6 +38,8 @@ def main(argv=None):
     rel.add_argument("--date", required=True)
     rel.add_argument("--feed-dir", default=os.path.join(REPO_ROOT, "feed"))
     rel.add_argument("--out", default=os.path.join(REPO_ROOT, "dist"))
+    rel.add_argument("--tag", default=None,
+                     help="release tag (default vYYYY.MM.DD); vYYYY.MM.DD.N for a same-day re-release")
     a = p.parse_args(argv)
 
     if a.cmd == "run":
@@ -64,7 +66,9 @@ def main(argv=None):
             bad += bool(errs)
         return 1 if bad else 0
     if a.cmd == "release":
-        n, out = build(os.path.join(a.feed_dir, f"{a.date}.json"), a.out)
+        if a.tag:
+            check_tag(a.tag, a.date)  # fail before reading the feed
+        n, out = build(os.path.join(a.feed_dir, f"{a.date}.json"), a.out, tag=a.tag)
         if not out:
             print("no items: no release for this date")
             return 3

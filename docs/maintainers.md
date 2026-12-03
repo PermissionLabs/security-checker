@@ -53,6 +53,7 @@ python3 -m collector run                         # today's feed (UTC date), 36-h
 python3 -m collector run --date 2026-12-03       # a specific date
 python3 -m collector validate feed/*.json
 python3 -m collector release --date 2026-12-03   # builds dist/vYYYY.MM.DD/; exit code 3 if nothing is actionable
+python3 -m collector release --date 2026-12-03 --tag v2026.12.03.1   # same-day re-release tag (see below)
 ```
 
 - Every request has a 20 s timeout, a per-host minimum interval, a response size limit, https only, and a content-type check.
@@ -86,6 +87,10 @@ Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh re
 3. A person approves the merge. The push to `main` that changes `feed/*.json` starts `release-prep.yml`, which runs the tests, builds the assets, attests them and publishes `vYYYY.MM.DD` (draft with assets first, then published, so it is immutable).
 4. Re-run by hand if needed: `gh workflow run release-prep.yml -R PermissionLabs/security-checker -f date=YYYY-MM-DD`. An existing tag is never re-published.
 
+### Same-day re-release (`vYYYY.MM.DD.N`)
+
+GitHub can fail while publishing (e.g. HTTP 5xx) after the release became immutable but before it created the release attestation; `gh release verify` then reports no attestation and the skill refuses that tag, and an immutable tag cannot be published again. `release-prep.yml` therefore picks the tag itself: `vYYYY.MM.DD`, or if that is published but does not pass `gh release verify`, the next of `.1` … `.9` (a published tag that verifies means "already released"; a leftover draft is deleted and reused). It builds with `python3 -m collector release --date D --tag <tag>`, so `advisories.json` carries that tag, and after publishing it waits for the release attestation; if none appears the job fails with "release attestation missing for <tag>; re-run the workflow to publish <tag>.N", and a re-run publishes the next suffix. `fetch_verify.py` tries the highest `.N` of a feed date first and marks the other tags of that date as superseded once one verifies; every tag still goes through all checks, and `feed_date` must equal the tag's date.
+
 ## Command safety
 
 - The only processes run are the fixed argv lists (no parameters) in `INVENTORY_COMMANDS` in `checklib/templates.py`, and only for the machine scope: `sw_vers -productVersion`, `python3 --version`, `node --version`, `go version`, `java -version`, `rustc --version`, `cargo --version`, `bun --version`, `deno --version`, `ruby --version`, `php --version`, `git --version`, `openssl version`, `ssh -V`, `npm ls -g --depth=0 --json`, `python3 -m pip list [--user] --format=json`, `brew list --versions`, plus `xcode-select -p` and `/usr/libexec/java_home` to detect macOS stubs. They run with `shell=False`, a timeout, stdin closed, an empty temporary working folder (so no project config is read), and environment variables (`SAFE_ENV`) that turn off update checks, telemetry and toolchain auto-downloads.
@@ -106,7 +111,7 @@ Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh re
 
 - `ci.yml`: unit tests, feed schema validation, leak check, gitleaks (pinned `go install`).
 - Daily collection runs on the maintainer's machine (`python3 -m collector run`), and the feed lands on `main` through a reviewed pull request. There is no scheduled collector in CI.
-- `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → build assets → `actions/attest` → publish the release. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
+- `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → choose tag → build assets → `actions/attest` → publish the release → wait for the release attestation. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
 - Every action is pinned to a commit SHA, and the default workflow permissions are `{}`.
 
 ## Tests

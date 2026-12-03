@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 
 from checklib import templates
 from checklib.jsonschema_lite import validate
@@ -18,8 +19,22 @@ MAX_PER_GROUP = 150  # keeps the release body under GitHub's size limit
 PRI_EN = {"urgent": "Urgent", "high": "High", "normal": "Normal"}
 
 
+# vYYYY.MM.DD, or vYYYY.MM.DD.N (N = 1..99) for a same-day re-release when the
+# first tag was published but GitHub never created its release attestation.
+TAG_RE = re.compile(r"^v\d{4}\.\d{2}\.\d{2}(\.[1-9]\d?)?$")
+
+
 def tag_for(feed_date: str) -> str:
     return "v" + feed_date.replace("-", ".")
+
+
+def check_tag(tag: str, feed_date: str) -> str:
+    """Validate a release tag override against the feed date."""
+    if not TAG_RE.fullmatch(tag or ""):
+        raise SystemExit(f"invalid tag {tag!r}: expected vYYYY.MM.DD or vYYYY.MM.DD.N")
+    if tag[:11] != tag_for(feed_date):
+        raise SystemExit(f"tag {tag} does not match feed date {feed_date}")
+    return tag
 
 
 def _fix_lines(item):
@@ -82,7 +97,7 @@ def render_notes(feed, actionable, tag) -> str:
     return "\n".join(lines)
 
 
-def build(feed_path, out_root) -> tuple[int, str | None]:
+def build(feed_path, out_root, tag=None) -> tuple[int, str | None]:
     with open(feed_path, encoding="utf-8") as f:
         feed = json.load(f)
     schema = load_schema()
@@ -92,7 +107,7 @@ def build(feed_path, out_root) -> tuple[int, str | None]:
     actionable = [i for i in feed["items"] if i["actionable"]]
     if not feed["items"]:
         return 0, None  # released daily, but never an empty release
-    tag = tag_for(feed["feed_date"])
+    tag = check_tag(tag, feed["feed_date"]) if tag else tag_for(feed["feed_date"])
     # advisories.json carries ALL items of the day (not only actionable ones):
     # the skill accumulates verified releases and matches whole dependency
     # trees, so normal-priority vulnerabilities and withdrawals matter too.
