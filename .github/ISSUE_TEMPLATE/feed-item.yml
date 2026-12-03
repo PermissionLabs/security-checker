@@ -1,0 +1,23 @@
+name: Wrong or withdrawn feed item
+description: An item in the daily feed is wrong, withdrawn, or should be removed.
+labels: [feed]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Item ID
+      description: The advisory ID as it appears in the feed, e.g. GHSA-xxxx-xxxx-xxxx or CVE-2026-12345.
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release
+      description: The release tag, e.g. v2026.12.03.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Link the primary source that shows the correct information. Do not paste anything from your own machine or projects.
+    validations:
+      required: true
