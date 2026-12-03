@@ -10,7 +10,7 @@ name: release-prep
 on:
   push:
     branches: [main]
-    paths: ["feed/*.json"]
+    paths: ["feed/*.json", ".github/workflows/release-prep.yml"]
   workflow_dispatch:
     inputs:
       date:
@@ -82,9 +82,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            echo "${TAG} already exists; releases are immutable, not re-publishing." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          if is_draft="$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "${is_draft}" = "true" ]; then
+              echo "Removing unpublished draft ${TAG} left by an earlier failed run." >> "$GITHUB_STEP_SUMMARY"
+              gh release delete "${TAG}" -R "${GITHUB_REPOSITORY}" --yes
+            else
+              echo "${TAG} already exists; releases are immutable, not re-publishing." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
           fi
           d="dist/${TAG}"
           gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" --draft --target "$(git rev-parse HEAD)" \
