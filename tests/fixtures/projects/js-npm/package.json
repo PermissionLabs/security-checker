@@ -1,0 +1,12 @@
+{
+  "name": "scfx-web",
+  "version": "1.0.0",
+  "scripts": {"preinstall": "touch SHOULD_NOT_EXIST", "postinstall": "touch SHOULD_NOT_EXIST"},
+  "dependencies": {
+    "scfx-http": "^1.2.0",
+    "@scfx/crypto-kit": "^2.0.0"
+  },
+  "devDependencies": {
+    "scfx-typo-squat": "1.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "description": "Packages treated as cryptography / TLS / token-signing libraries. A vulnerability or malicious-package finding on one of these is reported with category crypto-library. Machine tools (openssl, libressl, openssh) are listed under machine_tools. Names are compared after the same normalization as advisories (PyPI: lowercase, -_. folded; crates.io: _ to -).",
+ "version": "1",
+ "packages": {
+  "npm": ["node-forge", "jsonwebtoken", "jose", "jws", "jwa", "crypto-js", "elliptic", "bcrypt", "bcryptjs", "tweetnacl", "libsodium-wrappers", "@noble/curves", "@noble/hashes", "@noble/ciphers", "secp256k1", "openpgp", "sshpk", "ssh2", "browserify-sign", "pbkdf2", "jsrsasign", "node-rsa", "@peculiar/x509", "pkijs", "asn1.js", "selfsigned"],
+  "PyPI": ["cryptography", "pyopenssl", "pycryptodome", "pycryptodomex", "pycrypto", "pynacl", "bcrypt", "pyjwt", "python-jose", "jwcrypto", "authlib", "ecdsa", "rsa", "paramiko", "passlib", "argon2-cffi", "certifi", "truststore", "m2crypto", "itsdangerous"],
+  "Go": ["golang.org/x/crypto", "github.com/golang-jwt/jwt", "github.com/golang-jwt/jwt/v4", "github.com/golang-jwt/jwt/v5", "github.com/dgrijalva/jwt-go", "github.com/go-jose/go-jose/v3", "github.com/go-jose/go-jose/v4", "gopkg.in/square/go-jose.v2", "github.com/lestrrat-go/jwx", "github.com/lestrrat-go/jwx/v2", "github.com/cloudflare/circl", "github.com/ProtonMail/go-crypto", "filippo.io/age", "filippo.io/edwards25519"],
+  "crates.io": ["ring", "rustls", "rustls-webpki", "webpki", "openssl", "openssl-sys", "native-tls", "aws-lc-rs", "aws-lc-sys", "ed25519-dalek", "x25519-dalek", "curve25519-dalek", "rsa", "jsonwebtoken", "sha2", "aes-gcm", "chacha20poly1305", "p256", "k256", "boring", "boring-sys"],
+  "Maven": ["org.bouncycastle:bcprov-jdk18on", "org.bouncycastle:bcprov-jdk15on", "org.bouncycastle:bcpkix-jdk18on", "org.bouncycastle:bcpkix-jdk15on", "org.bouncycastle:bcpg-jdk18on", "org.bouncycastle:bctls-jdk18on", "com.nimbusds:nimbus-jose-jwt", "io.jsonwebtoken:jjwt", "io.jsonwebtoken:jjwt-api", "io.jsonwebtoken:jjwt-impl", "com.auth0:java-jwt", "org.bitbucket.b_c:jose4j", "com.google.crypto.tink:tink", "org.mindrot:jbcrypt", "com.jcraft:jsch", "com.github.mwiede:jsch", "org.apache.sshd:sshd-core", "org.conscrypt:conscrypt-openjdk"],
+  "RubyGems": ["openssl", "jwt", "bcrypt", "rbnacl", "net-ssh", "ed25519", "json-jwt"],
+  "Packagist": ["firebase/php-jwt", "lcobucci/jwt", "phpseclib/phpseclib", "paragonie/sodium_compat", "defuse/php-encryption", "web-token/jwt-framework"],
+  "Homebrew": ["openssl@3", "openssl@1.1", "openssl", "libressl", "gnutls", "libsodium", "nettle", "libgcrypt", "gnupg", "openssh", "mbedtls", "wolfssl", "boringssl", "ca-certificates"]
+ },
+ "machine_tools": ["openssl", "libressl", "openssh"]
+}

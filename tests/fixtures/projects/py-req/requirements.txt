@@ -1,0 +1,6 @@
+# fixture
+scfx-requests==2.0.0 \
+    --hash=sha256:0000
+scfx_yaml[extra]===5.4.1 ; python_version >= "3.8"
+scfx-unpinned>=1.0
+-r requirements-dev.txt

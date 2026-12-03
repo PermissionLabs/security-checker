@@ -1,0 +1,75 @@
+name: daily-collect
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # once a day (UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # commit feed/YYYY-MM-DD.json only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+      - name: Collect
+        env:
+          # Only raises the GHSA REST rate limit (60/h per IP unauthenticated).
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          FEED_DATE="$(date -u +%F)"
+          echo "FEED_DATE=${FEED_DATE}" >> "$GITHUB_ENV"
+          python -m collector run --date "${FEED_DATE}" --use-github-token
+      - name: Validate
+        run: python -m collector validate "feed/${FEED_DATE}.json"
+      - name: Leak check
+        env:
+          LEAK_DENYLIST: ${{ secrets.LEAK_DENYLIST }}
+        run: |
+          if [ -n "${LEAK_DENYLIST}" ]; then
+            f="${RUNNER_TEMP}/denylist.txt"
+            printf '%s\n' "${LEAK_DENYLIST}" > "$f"
+            python scripts/leak_check.py --root . --denylist "$f"
+          else
+            python scripts/leak_check.py --root . --no-denylist
+          fi
+      - name: Release notes preview (no tag, no release)
+        run: |
+          set +e
+          python -m collector release --date "${FEED_DATE}" --out dist
+          rc=$?
+          set -e
+          if [ "$rc" -eq 3 ]; then
+            echo "No actionable items for ${FEED_DATE}: no release." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" -eq 0 ]; then
+            {
+              echo "Actionable items found. A maintainer can run release-prep.yml with date=${FEED_DATE}."
+              echo
+              head -c 60000 "dist/v$(echo "${FEED_DATE}" | tr - .)/release-notes.md"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit "$rc"
+          fi
+      - name: Commit feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "feed/${FEED_DATE}.json"
+          if git diff --cached --quiet; then
+            echo "feed unchanged"
+          else
+            git commit -m "feed: ${FEED_DATE}"
+            git push origin HEAD:main
+          fi

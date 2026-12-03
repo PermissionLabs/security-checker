@@ -1,0 +1,1 @@
+{"packages": [{"name": "scfx/x; rm -rf ~", "version": "1.0.0"}, {"name": "scfx/y|sh", "version": "$(id)"}]}

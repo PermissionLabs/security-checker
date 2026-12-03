@@ -1,0 +1,16 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "scfx-bun",
+      "dependencies": {
+        "scfx-http": "^1.2.0",
+      },
+    },
+  },
+  "packages": {
+    "scfx-http": ["scfx-http@1.2.3", "", {}, "sha512-AAAA"],
+    "@scfx/crypto-kit": ["@scfx/crypto-kit@2.0.1", "", {}, "sha512-BBBB"],
+    "scfx-local": ["scfx-local@workspace:packages/local"],
+  }
+}

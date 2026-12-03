@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/permissionlabs/security-checker/schema/report.schema.json",
+  "title": "security-checker local report",
+  "description": "report.json written by skills/security-checker/scripts/local_check.py. Stays on the user's machine. The only run timestamp is header.generated_at.",
+  "type": "object",
+  "required": ["report_version", "header", "scope", "summary", "changes", "findings", "actions", "unchecked", "quarantined"],
+  "additionalProperties": false,
+  "properties": {
+    "report_version": {"const": "1.0"},
+    "header": {
+      "type": "object",
+      "required": ["generated_at", "evaluated_on", "previous_run", "tool", "input"],
+      "additionalProperties": false,
+      "properties": {
+        "generated_at": {"type": "string", "format": "date-time"},
+        "evaluated_on": {"type": "string", "format": "date"},
+        "previous_run": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+        "tool": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {"const": "security-checker"},
+            "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+          }
+        },
+        "input": {
+          "type": "object",
+          "required": ["verification", "feeds", "cache_days", "advisories", "runtimes_as_of", "online_osv"],
+          "additionalProperties": false,
+          "properties": {
+            "verification": {"enum": ["verified", "UNVERIFIED"]},
+            "feeds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "feed_date"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {"type": "string", "maxLength": 100},
+                  "feed_date": {"type": "string", "maxLength": 10}
+                }
+              }
+            },
+            "cache_days": {"type": "integer", "minimum": 1},
+            "advisories": {"type": "integer", "minimum": 0},
+            "runtimes_as_of": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+            "online_osv": {
+              "type": "object",
+              "required": ["enabled", "packages_sent", "endpoint", "error"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "packages_sent": {"type": "integer", "minimum": 0},
+                "endpoint": {"anyOf": [{"const": "api.osv.dev"}, {"type": "null"}]},
+                "error": {"type": ["string", "null"], "maxLength": 200}
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["machine", "projects"],
+      "additionalProperties": false,
+      "properties": {
+        "machine": {"type": "boolean"},
+        "projects": {"type": "array", "items": {"$ref": "#/$defs/project_label"}}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["machine", "project", "total"],
+      "additionalProperties": false,
+      "properties": {
+        "machine": {"$ref": "#/$defs/counts"},
+        "project": {"$ref": "#/$defs/counts"},
+        "total": {"$ref": "#/$defs/counts"}
+      }
+    },
+    "changes": {
+      "type": "object",
+      "required": ["compared", "counts", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "compared": {"type": "boolean"},
+        "counts": {
+          "type": "object",
+          "required": ["new", "resolved", "changed", "unchanged"],
+          "additionalProperties": false,
+          "properties": {
+            "new": {"type": "integer", "minimum": 0},
+            "resolved": {"type": "integer", "minimum": 0},
+            "changed": {"type": "integer", "minimum": 0},
+            "unchanged": {"type": "integer", "minimum": 0}
+          }
+        },
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/change"}}
+      }
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+    "unchecked": {"type": "array", "items": {"$ref": "#/$defs/unchecked"}},
+    "quarantined": {"type": "array", "items": {"type": "string", "maxLength": 100}}
+  },
+  "$defs": {
+    "project_label": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/~-]{0,200}$"},
+    "project_or_null": {"anyOf": [{"$ref": "#/$defs/project_label"}, {"type": "null"}]},
+    "scope": {"enum": ["machine", "project"]},
+    "priority": {"enum": ["urgent", "high", "normal", "low"]},
+    "finding_id": {"type": "string", "pattern": "^SC-[0-9a-f]{12}$"},
+    "counts": {
+      "type": "object",
+      "required": ["urgent", "high", "normal", "low"],
+      "additionalProperties": false,
+      "properties": {
+        "urgent": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0},
+        "normal": {"type": "integer", "minimum": 0},
+        "low": {"type": "integer", "minimum": 0}
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "required": ["kind", "text", "where"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["command", "sentence", "diff"]},
+        "text": {"type": "string", "maxLength": 20000},
+        "where": {"type": "string", "maxLength": 220},
+        "note": {"type": "string", "maxLength": 500}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "scope", "project", "category", "ecosystem", "package", "advisory", "advisories", "installed",
+                   "locations", "fixed", "priority", "severity", "kev", "epss", "title", "links", "suggestions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/finding_id"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "project": {"$ref": "#/$defs/project_or_null"},
+        "category": {"enum": ["malicious-package", "dependency-vuln", "crypto-library", "runtime-eol", "runtime-outdated", "os-browser", "config"]},
+        "ecosystem": {"type": "string", "maxLength": 40},
+        "package": {"type": "string", "minLength": 1, "maxLength": 300},
+        "advisory": {"type": "string", "minLength": 1, "maxLength": 100},
+        "advisories": {"type": "array", "items": {"type": "string", "maxLength": 100}},
+        "installed": {"type": "array", "items": {"type": "string", "maxLength": 100}},
+        "locations": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+        "fixed": {"type": ["string", "null"], "maxLength": 100},
+        "priority": {"$ref": "#/$defs/priority"},
+        "severity": {"anyOf": [{"enum": ["critical", "high", "moderate", "low", "unknown"]}, {"type": "null"}]},
+        "kev": {"type": "boolean"},
+        "epss": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "title": {"type": "string", "maxLength": 300},
+        "links": {"type": "array", "maxItems": 3, "items": {"type": "string", "format": "uri"}},
+        "detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cycle": {"type": "string", "maxLength": 40},
+            "eol": {"type": ["string", "boolean", "null"]},
+            "target_cycle": {"type": ["string", "null"], "maxLength": 40}
+          }
+        },
+        "suggestions": {"type": "array", "items": {"$ref": "#/$defs/suggestion"}}
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": ["id", "change", "scope", "project", "ecosystem", "package", "advisory", "priority", "causes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/finding_id"},
+        "change": {"enum": ["new", "resolved", "changed"]},
+        "scope": {"$ref": "#/$defs/scope"},
+        "project": {"$ref": "#/$defs/project_or_null"},
+        "ecosystem": {"type": "string", "maxLength": 40},
+        "package": {"type": "string", "maxLength": 300},
+        "advisory": {"type": "string", "maxLength": 100},
+        "priority": {"$ref": "#/$defs/priority"},
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["code", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "code": {"enum": ["advisory_added", "version_changed", "project_added", "project_removed", "scope_added",
+                                "scope_removed", "advisory_changed", "advisory_removed", "eol_reached",
+                                "runtime_data_changed", "other"]},
+              "text": {"type": "string", "maxLength": 400}
+            }
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["ecosystem", "package", "priority", "categories", "advisories", "where", "finding_ids", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {"type": "string", "maxLength": 40},
+        "package": {"type": "string", "maxLength": 300},
+        "priority": {"$ref": "#/$defs/priority"},
+        "categories": {"type": "array", "items": {"type": "string"}},
+        "advisories": {"type": "array", "items": {"type": "string", "maxLength": 100}},
+        "where": {"type": "array", "items": {"type": "string", "maxLength": 1000}},
+        "finding_ids": {"type": "array", "items": {"$ref": "#/$defs/finding_id"}},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/suggestion"}}
+      }
+    },
+    "unchecked": {
+      "type": "object",
+      "required": ["scope", "project", "what", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": {"$ref": "#/$defs/scope"},
+        "project": {"$ref": "#/$defs/project_or_null"},
+        "what": {"type": "string", "maxLength": 300},
+        "reason": {"type": "string", "maxLength": 300}
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Example pre-commit hook. Install:
+#   cp scripts/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Uses the private denylist at ~/.config/security-checker/denylist.txt
+# (or $SECURITY_CHECKER_DENYLIST). The commit is blocked if it is missing.
+set -eu
+root=$(git rev-parse --show-toplevel)
+
+python3 -I "$root/scripts/leak_check.py" --root "$root" --staged || {
+  echo "pre-commit: leak_check blocked this commit (see findings above)." >&2
+  exit 1
+}
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --config "$root/.gitleaks.toml" "$root" || {
+    echo "pre-commit: gitleaks blocked this commit." >&2
+    exit 1
+  }
+else
+  echo "pre-commit: gitleaks not installed; only leak_check ran." >&2
+fi

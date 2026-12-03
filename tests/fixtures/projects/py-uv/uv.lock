@@ -1,0 +1,17 @@
+version = 1
+requires-python = ">=3.8"
+
+[[package]]
+name = "scfx-app"
+version = "0.1.0"
+source = { editable = "." }
+
+[[package]]
+name = "scfx_requests"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "scfx-crypto"
+version = "41.0.0"
+source = { registry = "https://pypi.org/simple" }

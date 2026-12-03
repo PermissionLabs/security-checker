@@ -1,0 +1,18 @@
+[[package]]
+name = "scfx-requests"
+version = "2.0.0"
+description = "fixture"
+optional = false
+
+[[package]]
+name = "scfx-local-lib"
+version = "0.0.1"
+description = "fixture"
+optional = false
+
+[package.source]
+type = "directory"
+url = "../local"
+
+[metadata]
+lock-version = "2.0"

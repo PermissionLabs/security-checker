@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/permissionlabs/security-checker/schema/feed.schema.json",
+  "title": "security-checker daily feed",
+  "description": "Root validates feed/YYYY-MM-DD.json. $defs.advisories validates the release asset advisories.json.",
+  "type": "object",
+  "required": ["schema_version", "feed_date", "generated_at", "generator", "window", "source_status", "items", "signals", "reference", "notice"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": ["1.0", "1.1"]},
+    "feed_date": {"type": "string", "format": "date"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "generator": {"$ref": "#/$defs/generator"},
+    "window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "string", "format": "date-time"},
+        "end": {"type": "string", "format": "date-time"}
+      }
+    },
+    "source_status": {"type": "array", "items": {"$ref": "#/$defs/source_status"}},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "signals": {"type": "array", "items": {"$ref": "#/$defs/signal"}},
+    "reference": {"$ref": "#/$defs/reference"},
+    "runtimes": {"$ref": "#/$defs/runtimes"},
+    "notice": {"type": "string", "maxLength": 2000}
+  },
+  "$defs": {
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"const": "security-checker"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "datetime_or_null": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+    "https_url": {"type": "string", "format": "uri", "maxLength": 2000},
+    "safe_token": {"type": "string", "minLength": 1, "maxLength": 214, "pattern": "^[A-Za-z0-9@/._+~-]+$"},
+    "version_str": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[0-9A-Za-z.+_~:-]+$"},
+    "range": {
+      "type": "object",
+      "required": ["introduced"],
+      "additionalProperties": false,
+      "properties": {
+        "introduced": {"$ref": "#/$defs/version_str"},
+        "fixed": {"$ref": "#/$defs/version_str"},
+        "last_affected": {"$ref": "#/$defs/version_str"}
+      }
+    },
+    "affected": {
+      "type": "object",
+      "required": ["product", "ecosystem", "ranges", "versions", "range_source"],
+      "additionalProperties": false,
+      "properties": {
+        "product": {"type": "string", "minLength": 1, "maxLength": 214},
+        "ecosystem": {"enum": ["npm", "PyPI", "crates.io", "Go", "GitHub Actions", "Homebrew", "Maven", "RubyGems", "Packagist", "NuGet", "macOS", "Chrome", "Node.js", "other"]},
+        "purl": {"type": "string", "maxLength": 300, "pattern": "^pkg:[a-z]+/"},
+        "ranges": {"type": "array", "items": {"$ref": "#/$defs/range"}},
+        "versions": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/version_str"}},
+        "range_raw": {"type": "string", "maxLength": 300},
+        "range_source": {"enum": ["ghsa", "osv", "cve", "vendor", "kev", "none"]}
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/safe_token"},
+        "version": {"$ref": "#/$defs/version_str"}
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["os", "template_id", "params", "argv", "vulnerable_if"],
+      "additionalProperties": false,
+      "properties": {
+        "os": {"enum": ["any", "macos", "linux", "windows"]},
+        "template_id": {"type": "string", "pattern": "^[a-z]+\\.[a-z_]+$"},
+        "params": {"$ref": "#/$defs/params"},
+        "argv": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 300}},
+        "vulnerable_if": {"type": "string", "maxLength": 300}
+      }
+    },
+    "fix": {
+      "type": "object",
+      "required": ["template_id", "params", "argv", "restart_required"],
+      "additionalProperties": false,
+      "properties": {
+        "template_id": {"type": "string", "pattern": "^[a-z]+\\.[a-z_]+$|^manual$"},
+        "params": {"$ref": "#/$defs/params"},
+        "argv": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 300}},
+        "restart_required": {"type": "boolean"},
+        "note_id": {"type": "string", "pattern": "^[a-z]+(\\.[a-z_]+)?$"}
+      }
+    },
+    "source_ref": {
+      "type": "object",
+      "required": ["source_id", "url", "tier", "fetched_at", "license", "reuse"],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "url": {"$ref": "#/$defs/https_url"},
+        "tier": {"enum": ["primary", "secondary", "community"]},
+        "fetched_at": {"type": "string", "format": "date-time"},
+        "source_modified_at": {"$ref": "#/$defs/datetime_or_null"},
+        "license": {"type": "string", "maxLength": 100},
+        "attribution": {"type": "string", "maxLength": 300},
+        "reuse": {"enum": ["full", "facts", "link"]}
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "aliases", "type", "status", "title", "summary_ko", "tags", "affected", "severity", "epss", "kev",
+                   "exploitation", "priority", "priority_reason", "actionable", "check", "fix", "links", "sources",
+                   "confidence", "published_at", "modified_at", "first_seen_at", "withdrawn_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9._:-]+$", "maxLength": 100},
+        "aliases": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9._:-]+$"}},
+        "type": {"enum": ["vulnerability", "malware", "vendor_update", "incident"]},
+        "status": {"enum": ["new", "updated", "withdrawn", "disputed"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "summary_ko": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}},
+        "affected": {"type": "array", "items": {"$ref": "#/$defs/affected"}},
+        "severity": {
+          "type": "object",
+          "required": ["level", "cvss"],
+          "additionalProperties": false,
+          "properties": {
+            "level": {"enum": ["critical", "high", "moderate", "low", "unknown"]},
+            "cvss": {"anyOf": [{"type": "null"}, {
+              "type": "object",
+              "required": ["score", "source"],
+              "additionalProperties": false,
+              "properties": {
+                "score": {"type": "number", "minimum": 0, "maximum": 10},
+                "vector": {"type": ["string", "null"], "maxLength": 200},
+                "source": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+              }
+            }]}
+          }
+        },
+        "epss": {"anyOf": [{"type": "null"}, {
+          "type": "object",
+          "required": ["score", "percentile", "date"],
+          "additionalProperties": false,
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 1},
+            "percentile": {"type": "number", "minimum": 0, "maximum": 1},
+            "date": {"type": "string", "format": "date"}
+          }
+        }]},
+        "kev": {
+          "type": "object",
+          "required": ["listed"],
+          "additionalProperties": false,
+          "properties": {
+            "listed": {"type": "boolean"},
+            "date_added": {"type": "string", "format": "date"},
+            "due_date": {"type": "string", "format": "date"},
+            "ransomware": {"enum": ["Known", "Unknown"]}
+          }
+        },
+        "exploitation": {"enum": ["active", "poc", "none_known", "unknown"]},
+        "priority": {"enum": ["urgent", "high", "normal"]},
+        "priority_reason": {"type": "string", "maxLength": 300},
+        "actionable": {"type": "boolean"},
+        "check": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "fix": {"type": "array", "items": {"$ref": "#/$defs/fix"}},
+        "links": {
+          "type": "object",
+          "required": ["vendor", "discovery"],
+          "additionalProperties": false,
+          "properties": {
+            "cve": {"$ref": "#/$defs/https_url"},
+            "ghsa": {"$ref": "#/$defs/https_url"},
+            "osv": {"$ref": "#/$defs/https_url"},
+            "vendor": {"type": "array", "items": {"$ref": "#/$defs/https_url"}},
+            "discovery": {"type": "array", "items": {"$ref": "#/$defs/https_url"}}
+          }
+        },
+        "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source_ref"}},
+        "confidence": {"enum": ["primary", "secondary_only", "unconfirmed"]},
+        "published_at": {"$ref": "#/$defs/datetime_or_null"},
+        "modified_at": {"$ref": "#/$defs/datetime_or_null"},
+        "first_seen_at": {"type": "string", "format": "date-time"},
+        "withdrawn_at": {"$ref": "#/$defs/datetime_or_null"}
+      }
+    },
+    "signal": {
+      "type": "object",
+      "required": ["source_id", "title", "url", "published_at", "matched", "mentioned_ids", "confidence", "reuse"],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "title": {"type": "string", "maxLength": 300},
+        "url": {"$ref": "#/$defs/https_url"},
+        "discussion_url": {"$ref": "#/$defs/https_url"},
+        "published_at": {"$ref": "#/$defs/datetime_or_null"},
+        "matched": {"type": "array", "items": {"type": "string", "maxLength": 40}},
+        "mentioned_ids": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9._:-]+$"}},
+        "confidence": {"enum": ["unconfirmed", "confirmed"]},
+        "reuse": {"const": "link"}
+      }
+    },
+    "source_status": {
+      "type": "object",
+      "required": ["source_id", "name", "status", "tier", "license", "reuse", "requests", "items", "fetched_at"],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "name": {"type": "string", "maxLength": 100},
+        "status": {"enum": ["ok", "empty", "partial", "error", "skipped"]},
+        "tier": {"enum": ["primary", "secondary", "community"]},
+        "license": {"type": "string", "maxLength": 100},
+        "reuse": {"enum": ["full", "facts", "link"]},
+        "requests": {"type": "integer", "minimum": 0},
+        "items": {"type": "integer", "minimum": 0},
+        "http_status": {"type": ["integer", "null"]},
+        "truncated": {"type": "boolean"},
+        "note": {"type": "string", "maxLength": 300},
+        "error": {"type": "string", "maxLength": 300},
+        "fetched_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "macos": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "versions": {"type": "array", "items": {"$ref": "#/$defs/version_str"}},
+            "source_id": {"const": "apple_gdmf"}
+          }
+        },
+        "chrome": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mac_stable": {"$ref": "#/$defs/version_str"},
+            "source_id": {"const": "chrome_versionhistory"}
+          }
+        },
+        "node": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latest_security_by_major": {"type": "object", "additionalProperties": {"$ref": "#/$defs/version_str"}},
+            "latest_by_major": {"type": "object", "additionalProperties": {"$ref": "#/$defs/version_str"}},
+            "source_id": {"const": "nodejs_dist"}
+          }
+        }
+      }
+    },
+    "advisories": {
+      "type": "object",
+      "required": ["schema_version", "kind", "repo", "tag", "feed_date", "generated_at", "items", "reference", "notice"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"enum": ["1.0", "1.1"]},
+        "kind": {"const": "advisories"},
+        "repo": {"const": "permissionlabs/security-checker"},
+        "tag": {"type": "string", "pattern": "^v[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$"},
+        "feed_date": {"type": "string", "format": "date"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+        "reference": {"$ref": "#/$defs/reference"},
+        "runtimes": {"$ref": "#/$defs/runtimes"},
+        "notice": {"type": "string", "maxLength": 2000}
+      }
+    },
+    "runtimes": {
+      "description": "Release-line support table per product (EOL date or flag, latest patch), from endoflife.date. Cycles are newest first.",
+      "type": "object",
+      "required": ["source_id", "fetched_at", "products"],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"const": "endoflife_date"},
+        "fetched_at": {"type": "string", "format": "date-time"},
+        "products": {"type": "object", "additionalProperties": {"$ref": "#/$defs/runtime_product"}}
+      }
+    },
+    "runtime_product": {
+      "type": "object",
+      "required": ["product", "url", "cycles"],
+      "additionalProperties": false,
+      "properties": {
+        "product": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"},
+        "url": {"$ref": "#/$defs/https_url"},
+        "cycles": {"type": "array", "maxItems": 60, "items": {"$ref": "#/$defs/runtime_cycle"}}
+      }
+    },
+    "runtime_cycle": {
+      "type": "object",
+      "required": ["cycle", "eol", "latest"],
+      "additionalProperties": false,
+      "properties": {
+        "cycle": {"$ref": "#/$defs/version_str"},
+        "release_date": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
+        "eol": {"anyOf": [{"type": "string", "format": "date"}, {"type": "boolean"}]},
+        "latest": {"anyOf": [{"$ref": "#/$defs/version_str"}, {"type": "null"}]},
+        "latest_date": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
+        "lts": {"type": "boolean"},
+        "maintained": {"type": "boolean"}
+      }
+    }
+  }
+}

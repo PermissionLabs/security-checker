@@ -1,0 +1,23 @@
+lockfileVersion: '9.0'
+
+importers:
+  .:
+    dependencies:
+      scfx-http:
+        specifier: 1.2.3
+        version: 1.2.3
+
+packages:
+
+  scfx-http@1.2.3:
+    resolution: {integrity: sha512-AAAA}
+
+  '@scfx/crypto-kit@2.0.1':
+    resolution: {integrity: sha512-BBBB}
+
+  /scfx-legacy@0.9.0(scfx-peer@1.0.0):
+    resolution: {integrity: sha512-CCCC}
+
+snapshots:
+
+  scfx-http@1.2.3: {}

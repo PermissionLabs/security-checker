@@ -1,0 +1,30 @@
+# gitleaks configuration (gitleaks is not vendored; install it separately).
+# Default rules plus a few project rules for personal/internal details.
+title = "security-checker"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "home-directory-path"
+description = "Absolute home directory path (macOS/Linux)"
+regex = '''/(?:Users|home)/[A-Za-z0-9._-]+/'''
+keywords = ["users", "home"]
+
+[[rules]]
+id = "tailnet-hostname"
+description = "Tailscale tailnet hostname"
+regex = '''\b[A-Za-z0-9-]+\.[A-Za-z0-9-]+\.ts\.net\b'''
+keywords = ["ts.net"]
+
+[[rules]]
+id = "cgnat-address"
+description = "RFC 6598 shared address space (often tailnet addresses)"
+regex = '''\b10[0]\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3}\b'''
+
+[allowlist]
+description = "Generated data and test fixtures built at runtime"
+paths = [
+  '''^cache/''',
+  '''^dist/''',
+]

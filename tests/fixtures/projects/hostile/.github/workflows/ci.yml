@@ -1,0 +1,6 @@
+jobs:
+  build:
+    steps:
+      - uses: scfx-org/scfx-action@v1.2.0
+      - uses: scfx-org/pinned-action@0123456789abcdef0123456789abcdef01234567 # v2.0.0
+      - uses: ./local-action

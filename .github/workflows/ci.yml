@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate committed feeds
+        run: python -m collector validate feed/*.json
+      - name: Leak check
+        env:
+          # Optional repository secret holding the private denylist (one term per line).
+          LEAK_DENYLIST: ${{ secrets.LEAK_DENYLIST }}
+        run: |
+          if [ -n "${LEAK_DENYLIST}" ]; then
+            f="${RUNNER_TEMP}/denylist.txt"
+            printf '%s\n' "${LEAK_DENYLIST}" > "$f"
+            python scripts/leak_check.py --root . --denylist "$f"
+          else
+            python scripts/leak_check.py --root . --no-denylist
+          fi
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Install gitleaks (pinned version, checksum-verified by the Go module proxy)
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan history
+        run: '"$(go env GOPATH)/bin/gitleaks" git --config .gitleaks.toml --redact --verbose .'

@@ -1,0 +1,23 @@
+# Raw upstream responses and dumps are never committed (licensing + size).
+cache/
+dist/
+reports/
+*.tmp
+
+# Local-only files
+.env
+.env.*
+*.pem
+*.key
+denylist.txt
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

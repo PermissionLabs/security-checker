@@ -1,0 +1,18 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    scfx-rack (2.2.3)
+    scfx-native (1.15.4-arm64-darwin)
+      scfx-rack (>= 2.0)
+
+PLATFORMS
+  arm64-darwin
+
+DEPENDENCIES
+  scfx-rack
+
+RUBY VERSION
+   ruby 2.7.8p225
+
+BUNDLED WITH
+   2.4.10
