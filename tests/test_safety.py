@@ -132,7 +132,7 @@ class NoProjectToolsTests(unittest.TestCase):
         self.assertNotIn("git.version", calls)
         self.assertNotIn("java.version", calls)
         self.assertIn("xcode.clt", calls)
-        self.assertTrue(any("스텁" in u["reason"] for u in inv["unchecked"]))
+        self.assertTrue(any("stub" in u["reason"] for u in inv["unchecked"]))
 
 
 class InjectionTests(unittest.TestCase):
@@ -163,14 +163,14 @@ class InjectionTests(unittest.TestCase):
             if f["package"] in hostile:
                 self.assertTrue(f["suggestions"])
                 self.assertTrue(all(s["kind"] == "sentence" for s in f["suggestions"]))
-                self.assertTrue(all("허용되지 않는 문자" in s["text"] for s in f["suggestions"]))
+                self.assertTrue(all("disallowed characters" in s["text"] for s in f["suggestions"]))
 
     def test_bad_versions_dropped_by_parser(self):
         self.assertFalse(any("1.0.0;id" in v for f in self.rep["findings"] for v in f["installed"]))
 
     def test_markdown_keeps_hostile_text_inert(self):
         for line in self.md.splitlines():
-            if line.startswith("| ") and "악성 패키지" in line:
+            if line.startswith("| ") and "malicious package" in line:
                 cells = [c for c in line.split(" | ")]
                 self.assertEqual(len(cells), 9, line)
         self.assertNotIn("<", self.md.replace("&lt;", ""))
@@ -228,8 +228,8 @@ class OnlineOsvTests(unittest.TestCase):
                 rep = json.load(f)
             self.assertTrue(os.path.isfile(os.path.join(run_dir, "osv-request.json")))
         self.assertEqual(rc, 0)
-        self.assertIn("[online-osv] 켜짐", err)
-        self.assertIn("전송한 패키지", err)
+        self.assertIn("[online-osv] on", err)
+        self.assertIn("packages sent", err)
         self.assertTrue(all(u.startswith("https://api.osv.dev/") for u, _ in sent))
         body = sent[0][1].decode()
         payload = json.loads(body)

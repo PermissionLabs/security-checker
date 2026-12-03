@@ -1,8 +1,8 @@
-# 사람이 발견한 URL(예: X 게시물)만 넣습니다. 게시물 본문은 넣지 않습니다.
-# 수집기는 ids의 모든 ID를 1차 소스(CVE Services, GHSA, OSV)에서 확인한 뒤에만
-# 피드의 signals에 링크로 반영합니다. 확인되지 않은 항목은 피드에 나오지 않습니다.
+# Only URLs found by people (e.g. X posts). Never paste post text.
+# The collector adds a link to the feed's signals only after it confirms every ID
+# in ids in a primary source (CVE Services, GHSA, OSV). Unconfirmed entries never appear in the feed.
 #
-# 예시:
+# Example:
 # entries:
 #   - url: https://x.com/example/status/1234567890
 #     ids: [CVE-2026-0001]

@@ -91,7 +91,7 @@ class ScopeAndCategoryTests(unittest.TestCase):
         self.assertEqual(validate(self.rep, schema), [])
 
     def test_md_section_order_fixed(self):
-        heads = ["## 요약", "## 변경 사항", "## Machine", "## Project", "## 조치 제안", "## 점검하지 못한 것"]
+        heads = ["## Summary", "## Changes", "## Machine", "## Project", "## Fixes", "## Not checked"]
         pos = [self.md.index(h) for h in heads]
         self.assertEqual(pos, sorted(pos))
         self.assertEqual(sum(line.startswith("## ") for line in self.md.splitlines()), len(heads))

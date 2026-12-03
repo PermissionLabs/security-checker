@@ -16,7 +16,7 @@ from .model import SOURCES, compute_priority, iso, merge_items, utcnow
 from .sources import news, runtimes, structured, vendor
 
 NOTICE = (
-    "Data attribution: GitHub Advisory Database (CC BY 4.0, titles reused, summaries rewritten in Korean); "
+    "Data attribution: GitHub Advisory Database (CC BY 4.0, titles reused, summaries rewritten by this project); "
     "CISA KEV (CC0); OSV.dev records under each source's license (OpenSSF malicious-packages Apache-2.0, "
     "RustSec CC0, Go/PyPA CC BY 4.0); CVE records per CVE Terms of Use; See EPSS at https://www.first.org/epss. "
     "Runtime release lines: endoflife.date (MIT). "

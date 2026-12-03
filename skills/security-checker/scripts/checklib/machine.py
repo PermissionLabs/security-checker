@@ -106,12 +106,12 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
         if runner is None and plat == "darwin" and argv0 in DARWIN_STUB_GUARDS:
             exe = shutil.which(argv0)
             if exe == f"/usr/bin/{argv0}" and run_inventory(DARWIN_STUB_GUARDS[argv0]) is None:
-                unchecked.append({"what": argv0, "reason": "설치 안 됨(macOS 시스템 스텁만 있음)"})
+                unchecked.append({"what": argv0, "reason": "not installed (only the macOS system stub)"})
                 return None
         out = run_inventory(tid, runner)
         if out is None:
             unchecked.append({"what": " ".join(templates.INVENTORY_COMMANDS[tid][:1]),
-                              "reason": "설치 안 됨 또는 실행 실패"})
+                              "reason": "not installed or failed to run"})
         return out
 
     def rt(name, version, location):
@@ -131,9 +131,9 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
             if re.match(r"^[a-z0-9-]+$", os_id) and re.match(r"^\d+(\.\d+)*$", ver):
                 rt(os_id, ver, "/etc/os-release")
         except OSError:
-            unchecked.append({"what": "os-release", "reason": "OS 버전을 읽지 못함"})
+            unchecked.append({"what": "os-release", "reason": "could not read the OS version"})
     else:
-        unchecked.append({"what": "OS", "reason": f"{plat} OS 버전 점검은 지원하지 않음"})
+        unchecked.append({"what": "OS", "reason": f"OS version check is not supported on {plat}"})
 
     # Runtimes / toolchains ----------------------------------------------------
     have = {}
@@ -170,7 +170,7 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
                 packages.append({"ecosystem": "npm", "name": name, "version": ver, "location": "npm -g",
                                  "direct": True})
         except (json.JSONDecodeError, AttributeError):
-            unchecked.append({"what": "npm -g", "reason": "JSON 파싱 실패"})
+            unchecked.append({"what": "npm -g", "reason": "JSON parse failed"})
     user_pkgs = set()
     out_user = cmd("pip.user")
     if out_user:
@@ -178,16 +178,16 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
             for row in json.loads(out_user):
                 user_pkgs.add((row["name"], row.get("version")))
         except (json.JSONDecodeError, KeyError, TypeError):
-            unchecked.append({"what": "pip --user", "reason": "JSON 파싱 실패"})
+            unchecked.append({"what": "pip --user", "reason": "JSON parse failed"})
     out = cmd("pip.list")
     if out:
         try:
             for row in json.loads(out):
                 key = (row["name"], row.get("version"))
                 packages.append({"ecosystem": "PyPI", "name": row["name"], "version": row.get("version"),
-                                 "location": "pip (사용자)" if key in user_pkgs else "pip (전역)", "direct": True})
+                                 "location": "pip (user)" if key in user_pkgs else "pip (global)", "direct": True})
         except (json.JSONDecodeError, KeyError, TypeError):
-            unchecked.append({"what": "pip", "reason": "JSON 파싱 실패"})
+            unchecked.append({"what": "pip", "reason": "JSON parse failed"})
     out = cmd("brew.list")
     if out:
         for line in out.splitlines():
@@ -213,7 +213,7 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
                     packages.append({"ecosystem": "crates.io", "name": parts[0], "version": parts[1],
                                      "location": "cargo install", "direct": True})
         except (OSError, tomllib.TOMLDecodeError):
-            unchecked.append({"what": "cargo install", "reason": ".crates.toml 파싱 실패"})
+            unchecked.append({"what": "cargo install", "reason": "could not parse .crates.toml"})
 
     # Browsers --------------------------------------------------------------------
     if plat == "darwin":
@@ -226,6 +226,6 @@ def collect_machine(runner=None, allow_commands=True, plat=None, home=None, os_r
             except (OSError, plistlib.InvalidFileException, ValueError):
                 pass
     else:
-        unchecked.append({"what": "browsers", "reason": "macOS 외 플랫폼의 브라우저 버전 점검은 지원하지 않음"})
+        unchecked.append({"what": "browsers", "reason": "browser version check is only supported on macOS"})
 
     return {"packages": packages, "runtimes": runtimes, "unchecked": unchecked}

@@ -70,7 +70,7 @@ class JavaScriptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             _w(os.path.join(td, "package.json"), "{}")
             res = lockfiles.scan_project(td)
-        self.assertTrue(any("lockfile 없음" in u["reason"] for u in res["unchecked"]))
+        self.assertTrue(any("no lockfile" in u["reason"] for u in res["unchecked"]))
 
 
 class PythonTests(unittest.TestCase):
@@ -165,13 +165,13 @@ class FileSafetyTests(unittest.TestCase):
             _w(os.path.join(td, "yarn.lock"), "x" * 100)
             with mock.patch.object(lockfiles, "MAX_FILE_BYTES", 10):
                 res = lockfiles.scan_project(td)
-        self.assertTrue(any(u["what"] == "yarn.lock" and "읽기 실패" in u["reason"] for u in res["unchecked"]))
+        self.assertTrue(any(u["what"] == "yarn.lock" and "read failed" in u["reason"] for u in res["unchecked"]))
 
     def test_invalid_json_reported_not_raised(self):
         with tempfile.TemporaryDirectory() as td:
             _w(os.path.join(td, "package-lock.json"), "{nope")
             res = lockfiles.scan_project(td)
-        self.assertTrue(any("파싱 실패" in u["reason"] for u in res["unchecked"]))
+        self.assertTrue(any("parse failed" in u["reason"] for u in res["unchecked"]))
 
     def test_discover_is_shallow_and_skips_vendor_dirs(self):
         with tempfile.TemporaryDirectory() as td:

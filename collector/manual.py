@@ -114,7 +114,7 @@ def collect_manual(fetcher, path, now) -> SourceResult:
     pending = 0
     for e in entries:
         if all(_confirm(fetcher, oid) for oid in e["ids"]):
-            res.signals.append({"source_id": "manual_inputs", "title": "수동 등록 링크 (1차 소스 확인: "
+            res.signals.append({"source_id": "manual_inputs", "title": "Manually added link (confirmed in primary source: "
                                 + ", ".join(e["ids"])[:200] + ")", "url": e["url"], "published_at": iso(now),
                                 "matched": ["manual"], "mentioned_ids": e["ids"], "confidence": "confirmed",
                                 "reuse": "link"})

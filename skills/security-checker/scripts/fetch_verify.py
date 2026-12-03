@@ -199,19 +199,19 @@ def main(argv=None):
         dest, rec = verify_release(tag, dest_root, max_age_days=a.max_age_days)
         feedcache.add(state, os.path.join(dest, "advisories.json"), rec["sha256"])
     except VerificationError as e:
-        print(f"검증 실패: {e}. 점검을 중단합니다.", file=sys.stderr)
+        print(f"Verification failed: {e}. Stopping the check.", file=sys.stderr)
         return 2
     except Exception as e:  # network errors etc. are also a stop
-        print(f"검증 실패({type(e).__name__}). 점검을 중단합니다.", file=sys.stderr)
+        print(f"Verification failed ({type(e).__name__}). Stopping the check.", file=sys.stderr)
         return 2
-    print(f"검증 통과: {rec['tag']} ({', '.join(rec['checks'])})")
+    print(f"Verified: {rec['tag']} ({', '.join(rec['checks'])})")
     if a.backfill_days > 0:
         today = datetime.now(timezone.utc).date()
         try:
             todo = backfill_tags(list_tags(), today, a.backfill_days,
                                  {t for t in [tag] if feedcache.has(state, t)})
         except Exception as e:  # listing failure only skips the backfill
-            print(f"백필 목록 조회 실패({type(e).__name__}). 최신 릴리스만 캐시에 넣었습니다.", file=sys.stderr)
+            print(f"Could not list releases for backfill ({type(e).__name__}). Only the latest release was cached.", file=sys.stderr)
             todo = []
         for t in todo:
             if feedcache.has(state, t):
@@ -219,9 +219,9 @@ def main(argv=None):
             try:
                 d, r = verify_release(t, dest_root, max_age_days=a.backfill_days)
                 feedcache.add(state, os.path.join(d, "advisories.json"), r["sha256"])
-                print(f"백필 검증 통과: {t}")
+                print(f"Backfill verified: {t}")
             except Exception as e:  # a failed backfill release is skipped, never cached
-                print(f"백필 검증 실패: {t} ({type(e).__name__}). 이 릴리스는 캐시에 넣지 않습니다.", file=sys.stderr)
+                print(f"Backfill verification failed: {t} ({type(e).__name__}). This release was not cached.", file=sys.stderr)
     print(dest)
     return 0
 

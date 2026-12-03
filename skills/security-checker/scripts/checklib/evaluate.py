@@ -329,7 +329,7 @@ def evaluate_runtimes(runtime_records, runtimes, reference, today, acc, unchecke
         name, ver, loc = r["runtime"], r["version"], r["location"]
         if name in NO_DATA:
             unchecked.append({"scope": scope, "project": project, "what": f"{name} {ver}",
-                              "reason": "기준 데이터(EOL·최신 버전) 없음"})
+                              "reason": "no reference data (EOL or latest version)"})
             continue
         if name == "safari":
             continue  # updated together with macOS
@@ -351,7 +351,7 @@ def evaluate_runtimes(runtime_records, runtimes, reference, today, acc, unchecke
                 try:
                     if compare(None, ver, stable) < 0:
                         acc.add(**common, category=out_cat, advisory="browser-outdated", version=ver,
-                                priority="high", title="Chrome 안정판보다 낮은 버전", fixed=stable,
+                                priority="high", title="older than Chrome Stable", fixed=stable,
                                 ctx={"kind": "runtime", "runtime": name, "state": "outdated"})
                 except VersionError:
                     pass
@@ -360,16 +360,16 @@ def evaluate_runtimes(runtime_records, runtimes, reference, today, acc, unchecke
         cyc = find_cycle(cycles, ver) if cycles else None
         if not cycles:
             unchecked.append({"scope": scope, "project": project, "what": f"{name} {ver}",
-                              "reason": "런타임 표에 이 제품이 없음(피드 runtimes 섹션 확인)"})
+                              "reason": "product not in the runtime table (see the feed runtimes section)"})
             continue
         if cyc is None:
             unchecked.append({"scope": scope, "project": project, "what": f"{name} {ver}",
-                              "reason": "런타임 표에서 해당 라인을 찾지 못함"})
+                              "reason": "release line not found in the runtime table"})
             continue
         if is_eol(cyc, today):
             tgt = _upgrade_target(cycles, today)
             acc.add(**common, category=eol_cat, advisory="runtime-eol", version=ver, priority="high",
-                    title=f"{name} {cyc['cycle']} 라인 지원 종료", fixed=(tgt or {}).get("latest"),
+                    title=f"{name} {cyc['cycle']} line is end-of-life", fixed=(tgt or {}).get("latest"),
                     detail={"cycle": cyc["cycle"], "eol": cyc.get("eol"), "target_cycle": (tgt or {}).get("cycle")},
                     ctx={"kind": "runtime", "runtime": name, "state": "eol"})
             continue
@@ -377,7 +377,7 @@ def evaluate_runtimes(runtime_records, runtimes, reference, today, acc, unchecke
         if len(_parts(ver)) <= len(_parts(cyc["cycle"])):
             continue
         latest = cyc.get("latest")
-        prio, target, title = "normal", latest, f"{name} {cyc['cycle']} 라인 최신 패치 미적용"
+        prio, target, title = "normal", latest, f"{name} {cyc['cycle']} line is missing the latest patch"
         if name == "macos":
             same = [v for v in (ref.get("macos") or {}).get("versions", []) if v.split(".")[0] == ver.split(".")[0]]
             if same:
@@ -387,7 +387,7 @@ def evaluate_runtimes(runtime_records, runtimes, reference, today, acc, unchecke
             sec = ((ref.get("node") or {}).get("latest_security_by_major") or {}).get(ver.split(".")[0])
             try:
                 if sec and compare(None, ver, sec) < 0:
-                    prio, title = "high", f"node {cyc['cycle']} 라인 보안 릴리스 미적용"
+                    prio, title = "high", f"node {cyc['cycle']} line is missing a security release"
             except VersionError:
                 pass
         if is_os_browser and name != "macos":
@@ -411,7 +411,7 @@ def evaluate_config(project_actions, acc):
                 continue
             acc.add(scope="project", project=project, category="config", ecosystem="GitHub Actions",
                     package=a["name"], advisory="unpinned-action", version=a["ref"], location=a["location"],
-                    priority="low", title="GitHub Action이 커밋 SHA로 고정되지 않음",
+                    priority="low", title="GitHub Action not pinned to a commit SHA",
                     ctx={"kind": "config"})
 
 
@@ -459,32 +459,32 @@ def suggest(f):
     name = _safe_name(tname, f["package"]) if tname else None
     fixed = _safe_version(f["fixed"])
     where = "machine" if f["scope"] == "machine" else f"project:{f['project']}"
-    shown = f"`{name}`" if name else "(이름에 허용되지 않는 문자가 있어 표시하지 않음)"
+    shown = f"`{name}`" if name else "(name hidden: contains disallowed characters)"
     out = []
     cat = f["category"]
     if cat in ("runtime-eol", "runtime-outdated", "os-browser") or eco_l in ("runtime", "os", "browser", "crypto", "tool"):
         rt = f["package"]
         if f["advisory"] == "runtime-eol":
             tgt = (f.get("detail") or {}).get("target_cycle")
-            text = f"{rt} 지원 라인으로 업그레이드" + (f"(예: {tgt} 라인 {fixed} 이상)" if tgt and fixed else "")
+            text = f"Upgrade {rt} to a supported line" + (f" (e.g. the {tgt} line, {fixed} or later)" if tgt and fixed else "")
         elif rt == "macos":
-            text = f"macOS {fixed} 이상으로 업데이트" if fixed else "macOS 업데이트 확인"
+            text = f"Update macOS to {fixed} or later" if fixed else "Check for macOS updates"
             cmd = _cmd("macos.softwareupdate_list", {})
             out.append({"kind": "command", "text": cmd, "where": where,
                         "note": templates.FIX_NOTES["macos.softwareupdate_list"]})
         elif rt == "chrome":
-            text = f"Chrome {fixed} 이상으로 업데이트 후 재실행" if fixed else templates.FIX_NOTES["chrome.manual"]
+            text = f"Update Chrome to {fixed} or later, then relaunch" if fixed else templates.FIX_NOTES["chrome.manual"]
         elif rt == "node":
-            text = f"Node.js {fixed} 이상으로 업데이트. " + templates.FIX_NOTES["node.manual"] if fixed else templates.FIX_NOTES["node.manual"]
+            text = f"Update Node.js to {fixed} or later. " + templates.FIX_NOTES["node.manual"] if fixed else templates.FIX_NOTES["node.manual"]
         else:
-            text = f"{rt} 같은 라인 최신 {fixed} 이상으로 업데이트" if fixed else f"{rt} 업데이트 확인"
+            text = f"Update {rt} to {fixed} or later on the same line" if fixed else f"Check for {rt} updates"
         if f["scope"] == "project":
-            text += " (프로젝트의 런타임 지정 파일도 함께 갱신)"
+            text += " (also update the project's runtime pin files)"
         out.insert(0, {"kind": "sentence", "text": text, "where": where})
         return out
     if cat == "config":
         return [{"kind": "sentence", "where": where,
-                 "text": f"{shown}를 태그 대신 40자리 커밋 SHA로 고정하고 버전은 주석으로 남기기"}]
+                 "text": f"Pin {shown} to a 40-character commit SHA instead of a tag, and keep the version as a comment"}]
     locs = sorted({c["location"] for c in f["_ctx"] if c.get("location")})
     direct = any(c.get("direct") for c in f["_ctx"])
     proj_path = next((c.get("path") for c in f["_ctx"] if c.get("path")), None)
@@ -502,15 +502,15 @@ def suggest(f):
             out.append({"kind": "command", "text": cmd, "where": where, "note": note})
         else:
             out.append({"kind": "sentence", "where": where,
-                        "text": f"{shown} 를 의존성에서 제거하고 lockfile을 다시 만든 뒤, 이 패키지가 실행된 환경의 토큰·키를 교체"})
+                        "text": f"Remove {shown} from the dependencies, regenerate the lockfile, then rotate tokens and keys on any machine where it ran"})
     elif not fixed:
         out.append({"kind": "sentence", "where": where,
-                    "text": f"{shown}: 수정 버전 정보 없음. 링크된 공지를 확인하고 대체·완화 방안 검토"})
+                    "text": f"{shown}: no fixed version known. Check the linked advisory and consider a replacement or mitigation"})
     elif f["scope"] == "machine":
         tid = {"npm": "npm.upgrade_global", "pypi": "pypi.upgrade", "homebrew": "brew.upgrade"}.get(eco_l)
         cmd = _cmd(tid, {"name": name, "version": fixed}) if tid and name else None
         out.append({"kind": "command", "text": cmd, "where": where} if cmd else
-                   {"kind": "sentence", "where": where, "text": f"{shown} 를 {fixed} 이상으로 업그레이드"})
+                   {"kind": "sentence", "where": where, "text": f"Upgrade {shown} to {fixed} or later"})
     else:
         tids = sorted({LOCK_FIX[l] for l in locs if l in LOCK_FIX})
         js_transitive = eco_l == "npm" and not direct
@@ -522,13 +522,13 @@ def suggest(f):
                 out.append({"kind": "command", "text": cmd, "where": where, "note": templates.FIX_NOTES["project.dir"]})
         if not out:
             if js_transitive:
-                text = f"{shown} 는 전이 의존성: 상위 패키지를 올리거나 overrides/resolutions로 {fixed} 이상 고정"
+                text = f"{shown} is a transitive dependency: upgrade the parent package, or pin it to {fixed} or later with overrides/resolutions"
             elif eco_l == "maven":
-                text = f"{shown} 를 빌드 파일에서 {fixed} 이상으로 올리고 잠금 파일 갱신(빌드 도구는 사람이 실행)"
+                text = f"Raise {shown} to {fixed} or later in the build file and refresh the lockfile (a person runs the build tool)"
             elif eco_l == "pypi":
-                text = f"{shown} 를 요구 사항 파일에서 {fixed} 이상으로 올리기"
+                text = f"Raise {shown} to {fixed} or later in the requirements file"
             else:
-                text = f"{shown} 를 {fixed} 이상으로 업그레이드"
+                text = f"Upgrade {shown} to {fixed} or later"
             out.append({"kind": "sentence", "text": text, "where": where})
     if f["scope"] == "project" and eco_l == "npm" and direct and name:
         d = _npm_diff(proj_path, name, malicious, fixed)

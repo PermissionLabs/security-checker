@@ -34,15 +34,15 @@ SEVERITY_LEVEL = {"critical": "critical", "high": "high", "moderate": "moderate"
 
 def _summary_pkg(item, aff, kind):
     eco, name = aff["ecosystem"], aff["product"]
-    rng = aff.get("range_raw") or "일부"
+    rng = aff.get("range_raw") or "some"
     fixed = next((r["fixed"] for r in aff["ranges"] if r.get("fixed")), None)
     if kind == "malware":
-        scope = f"버전 {', '.join(aff['versions'][:5])}" if aff["versions"] else "모든 버전"
-        return (f"{eco} 패키지 `{name}`({scope})가 악성으로 보고되었습니다. 설치되어 있으면 제거하고, "
-                f"설치·실행된 환경의 토큰과 키를 교체하세요.")
+        scope = f"versions {', '.join(aff['versions'][:5])}" if aff["versions"] else "all versions"
+        return (f"{eco} package `{name}` ({scope}) was reported as malicious. If it is installed, remove it "
+                f"and rotate tokens and keys on any machine where it was installed or run.")
     level = item["severity"]["level"]
-    tail = f"{fixed} 이상으로 올리세요." if fixed else "아직 수정 버전이 없습니다. 1차 공지를 확인하세요."
-    return f"{eco} 패키지 `{name}`의 {rng} 버전에 취약점이 있습니다(심각도 {level}). {tail}"
+    tail = f"Upgrade to {fixed} or later." if fixed else "No fixed version yet. Check the primary advisory."
+    return f"{eco} package `{name}` has a vulnerability in versions {rng} (severity {level}). {tail}"
 
 
 def _ghsa_item(adv, source_id, fetched_at, repo=None):
@@ -96,7 +96,7 @@ def _ghsa_item(adv, source_id, fetched_at, repo=None):
         item["tags"].append("ai-tool")
     item["sources"].append(source_ref(source_id, url, fetched_at, parse_dt(adv.get("updated_at"))))
     first = item["affected"][0] if item["affected"] else None
-    item["summary_ko"] = _summary_pkg(item, first, item["type"]) if first else "GHSA 공지를 확인하세요."
+    item["summary_ko"] = _summary_pkg(item, first, item["type"]) if first else "See the GHSA advisory."
     return item
 
 
@@ -200,7 +200,7 @@ def _osv_item(rec, now):
     item["tags"] = sorted({a["ecosystem"].lower().replace(" ", "-").replace(".", "") for a in item["affected"]})
     item["sources"].append(source_ref("osv", url, now, parse_dt(rec.get("modified")), license=lic, reuse=reuse))
     first = item["affected"][0] if item["affected"] else None
-    item["summary_ko"] = _summary_pkg(item, first, item["type"]) if first else "OSV 레코드를 확인하세요."
+    item["summary_ko"] = _summary_pkg(item, first, item["type"]) if first else "See the OSV record."
     return item
 
 
@@ -273,8 +273,8 @@ def collect_kev(fetcher, window_start, now) -> SourceResult:
             item["links"]["cve"] = f"https://www.cve.org/CVERecord?id={cve}"
             item["exploitation"] = "active"
             item["published_at"] = iso(added)
-            item["summary_ko"] = (f"CISA가 실제 악용을 확인한 취약점입니다({vendor} {product}). "
-                                  f"벤더 공지에 따라 패치하세요. 연방기관 대응 기한: {v.get('dueDate', '미기재')}.")
+            item["summary_ko"] = (f"CISA has confirmed active exploitation of this vulnerability ({vendor} {product}). "
+                                  f"Patch as the vendor advises. US federal due date: {v.get('dueDate', 'not given')}.")
             item["tags"] = ["kev"]
             item["sources"].append(source_ref("cisa_kev", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
                                               now, added))

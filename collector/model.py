@@ -43,7 +43,7 @@ SOURCES = {
     "geeknews": dict(name="GeekNews Atom (keyword filtered)", tier="community", license="no reuse license found",
                      reuse="link"),
     "hn_algolia": dict(name="Hacker News (Algolia API)", tier="community", license="unspecified", reuse="link"),
-    "kisa_boho": dict(name="KISA 보호나라 보안공지 RSS", tier="primary", license="KOGL not confirmed", reuse="link"),
+    "kisa_boho": dict(name="KISA Boho-nara security notices RSS", tier="primary", license="KOGL not confirmed", reuse="link"),
     "blog_socket": dict(name="Socket blog", tier="secondary", license="unverified", reuse="link"),
     "blog_stepsecurity": dict(name="StepSecurity blog", tier="secondary", license="unverified", reuse="link"),
     "blog_aikido": dict(name="Aikido blog", tier="secondary", license="unverified", reuse="link"),
@@ -286,21 +286,21 @@ def compute_priority(item) -> None:
     cvss = (item["severity"].get("cvss") or {}).get("score")
     epss = (item.get("epss") or {}).get("score")
     if item["status"] == "withdrawn":
-        item["priority"], item["priority_reason"] = "normal", "철회된 항목"
+        item["priority"], item["priority_reason"] = "normal", "withdrawn item"
     elif item["kev"]["listed"]:
-        item["priority"], item["priority_reason"] = "urgent", "CISA KEV 등재(실제 악용 확인)"
+        item["priority"], item["priority_reason"] = "urgent", "listed in CISA KEV (confirmed exploitation)"
     elif item["type"] == "malware":
-        item["priority"], item["priority_reason"] = "urgent", "악성 패키지"
+        item["priority"], item["priority_reason"] = "urgent", "malicious package"
     elif item["exploitation"] == "active":
-        item["priority"], item["priority_reason"] = "urgent", "1차 공지에 실제 악용 언급"
+        item["priority"], item["priority_reason"] = "urgent", "primary advisory reports active exploitation"
     elif cvss is not None and cvss >= 9.0:
-        item["priority"], item["priority_reason"] = "high", f"CVSS {cvss} (9.0 이상)"
+        item["priority"], item["priority_reason"] = "high", f"CVSS {cvss} (9.0 or higher)"
     elif epss is not None and epss >= 0.1:
-        item["priority"], item["priority_reason"] = "high", f"EPSS {epss:.3f} (0.1 이상)"
+        item["priority"], item["priority_reason"] = "high", f"EPSS {epss:.3f} (0.1 or higher)"
     elif item["type"] == "vendor_update":
-        item["priority"], item["priority_reason"] = "high", "추적 제품의 벤더 보안 업데이트"
+        item["priority"], item["priority_reason"] = "high", "vendor security update for a tracked product"
     else:
-        reason = f"CVSS {cvss}" if cvss is not None else "기준 미달"
+        reason = f"CVSS {cvss}" if cvss is not None else "below thresholds"
         item["priority"], item["priority_reason"] = "normal", reason
     item["actionable"] = (
         item["priority"] in ("urgent", "high")

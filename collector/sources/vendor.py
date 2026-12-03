@@ -76,7 +76,7 @@ def collect_chrome(fetcher, window_start, now) -> tuple[SourceResult, SourceResu
         cves = [c for c in extract_ids(content) if c.startswith("CVE-")]
         in_wild = bool(re.search(r"exploit[^.]{0,80}in the wild", content, re.IGNORECASE))
         link = https_url(e["link"]) or "https://chromereleases.googleblog.com/"
-        item = new_item(f"CHROME-{fixed}", "vendor_update", f"Chrome Stable {fixed} 데스크톱 보안 업데이트", now)
+        item = new_item(f"CHROME-{fixed}", "vendor_update", f"Chrome Stable {fixed} desktop security update", now)
         item["aliases"] = cves[:50]
         item["affected"].append(make_affected("Google Chrome", "Chrome", [{"introduced": "0", "fixed": fixed}],
                                               range_raw=f"< {fixed}", range_source="vendor"))
@@ -86,9 +86,9 @@ def collect_chrome(fetcher, window_start, now) -> tuple[SourceResult, SourceResu
         item["published_at"] = iso(e["published"])
         item["modified_at"] = iso(e["published"])
         item["tags"] = ["chrome", "browser", "macos"]
-        item["summary_ko"] = (f"Chrome 데스크톱 안정판 {fixed} 보안 업데이트입니다. CVE {len(cves)}건이 수정되었습니다"
-                              + (". 공지에 실제 악용(in the wild) 언급이 있습니다." if in_wild else ".")
-                              + " Chrome을 업데이트하고 재실행하세요.")
+        item["summary_ko"] = (f"Chrome desktop Stable {fixed} security update. It fixes {len(cves)} CVE(s)"
+                              + (". The announcement reports exploitation in the wild." if in_wild else ".")
+                              + " Update Chrome and relaunch it.")
         item["sources"].append(source_ref("chrome_releases", link, now, e["published"]))
         rel.items.append(item)
     if not rel.items:
@@ -114,14 +114,14 @@ def collect_apple_gdmf(fetcher, window_start, now) -> SourceResult:
         if not re.match(r"^\d+(\.\d+){0,2}$", ver) or not posted or posted < min(since, window_start):
             continue
         major = ver.split(".")[0]
-        item = new_item(f"MACOS-{ver}", "vendor_update", f"macOS {ver} 배포", now)
+        item = new_item(f"MACOS-{ver}", "vendor_update", f"macOS {ver} released", now)
         item["affected"].append(make_affected("macOS", "macOS", [{"introduced": f"{major}.0", "fixed": ver}],
                                               range_raw=f"{major}.x < {ver}", range_source="vendor"))
         item["links"]["vendor"] = [APPLE_SECURITY_PAGE]
         item["published_at"] = iso(posted)
         item["tags"] = ["macos", "os"]
-        item["summary_ko"] = (f"macOS {ver}가 배포되었습니다(Apple GDMF 버전 목록 기준). 보안 내용은 Apple 보안 업데이트 "
-                              f"페이지에서 확인하고, 같은 메이저 라인({major}.x)이면 업데이트하세요.")
+        item["summary_ko"] = (f"macOS {ver} is out (per the Apple GDMF version list). See Apple's security updates "
+                              f"page for details, and update if you are on the same major line ({major}.x).")
         item["sources"].append(source_ref("apple_gdmf", GDMF, now, posted))
         res.items.append(item)
     res.note = f"{len(versions)} macOS versions listed"
@@ -173,15 +173,15 @@ def collect_node(fetcher, window_start, now) -> list[SourceResult]:
                     cves += [c for c in entry.get("cve", []) if re.match(r"^CVE-\d{4}-\d+$", c)]
             except (VersionError, ValueError):
                 continue
-        item = new_item(f"NODE-{v}", "vendor_update", f"Node.js v{v} 보안 릴리스", now)
+        item = new_item(f"NODE-{v}", "vendor_update", f"Node.js v{v} security release", now)
         item["aliases"] = sorted(set(cves))[:50]
         item["affected"].append(make_affected("node", "Node.js", [{"introduced": f"{major}.0.0", "fixed": v}],
                                               range_raw=f"{major}.x < {v}", range_source="vendor"))
         item["links"]["vendor"] = [f"https://nodejs.org/en/blog/release/v{v}"]
         item["published_at"] = iso(d)
         item["tags"] = ["nodejs", "runtime"]
-        item["summary_ko"] = (f"Node.js {major}.x 라인의 보안 릴리스 v{v}가 나왔습니다. 이 라인을 쓰면 v{v} 이상으로 올리세요"
-                              + (f"(관련 CVE {len(set(cves))}건)." if cves else "."))
+        item["summary_ko"] = (f"Node.js {major}.x security release v{v} is out. If you use this line, upgrade to v{v} or later"
+                              + (f" ({len(set(cves))} related CVE(s))." if cves else "."))
         item["sources"].append(source_ref("nodejs_dist", NODE_DIST, now, d))
         if cves:
             item["sources"].append(source_ref("nodejs_securitywg",

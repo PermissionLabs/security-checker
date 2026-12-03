@@ -190,13 +190,13 @@ _FIX_TEMPLATES = {
 
 # Human-readable notes are fixed strings chosen by template id, never feed text.
 FIX_NOTES = {
-    "npm.remove": "악성 패키지입니다. 제거한 뒤 이 패키지가 실행된 환경의 토큰·키를 교체하세요.",
-    "pypi.remove": "악성 패키지입니다. 제거한 뒤 이 패키지가 실행된 환경의 토큰·키를 교체하세요.",
-    "macos.softwareupdate_list": "시스템 설정 > 일반 > 소프트웨어 업데이트에서 설치하세요. 목록 확인만 제안합니다.",
-    "chrome.manual": "Chrome 메뉴 > 도움말 > Chrome 정보에서 업데이트 후 재실행하세요.",
-    "node.manual": "Node.js 설치 방식(공식 설치본, Homebrew, 버전 관리자)에 맞게 해당 라인의 최신 보안 릴리스로 올리세요.",
-    "manual": "자동 제안 명령이 없습니다. 링크된 1차 공지를 확인하세요.",
-    "project.dir": "프로젝트 폴더에서 실행하세요. lockfile이 바뀌므로 테스트 후 커밋하세요.",
+    "npm.remove": "Malicious package. Remove it, then rotate tokens and keys on any machine where it ran.",
+    "pypi.remove": "Malicious package. Remove it, then rotate tokens and keys on any machine where it ran.",
+    "macos.softwareupdate_list": "Install from System Settings > General > Software Update. This command only lists available updates.",
+    "chrome.manual": "Update from the Chrome menu > Help > About Google Chrome, then relaunch.",
+    "node.manual": "Upgrade to the latest security release of this line, using however you installed Node.js (official installer, Homebrew, version manager).",
+    "manual": "No suggested command. Check the linked primary advisory.",
+    "project.dir": "Run in the project folder. It changes the lockfile, so test before committing.",
 }
 
 

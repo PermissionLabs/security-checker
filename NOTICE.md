@@ -6,7 +6,7 @@ This feed is provided without any warranty of completeness or accuracy. Always c
 
 | Source | Terms | What we reuse |
 |---|---|---|
-| GitHub Advisory Database (REST API) | [CC BY 4.0](https://github.com/github/advisory-database/blob/main/LICENSE.md) | IDs, version ranges, severity, advisory titles. **Changes:** summaries are rewritten in Korean by this project; fields are normalized. |
+| GitHub Advisory Database (REST API) | [CC BY 4.0](https://github.com/github/advisory-database/blob/main/LICENSE.md) | IDs, version ranges, severity, advisory titles. **Changes:** summaries are rewritten by this project; fields are normalized. |
 | OSV.dev | Per record, by ID prefix ([OSV data sources](https://google.github.io/osv.dev/data)) | IDs, ranges, versions; titles only where the record license allows full reuse. |
 | ↳ OpenSSF malicious-packages (`MAL-`) | Apache-2.0 | as above |
 | ↳ RustSec (`RUSTSEC-`) | CC0-1.0 | as above |
@@ -18,7 +18,7 @@ This feed is provided without any warranty of completeness or accuracy. Always c
 | Chrome Releases, Chrome VersionHistory API | Google | Version numbers, CVE IDs, "in the wild" flag; link to the post. No post text. |
 | Apple GDMF | Apple | macOS version numbers only; link to Apple's security releases page. No Apple web pages are scraped. |
 | Node.js dist index, vulnerability RSS, nodejs/security-wg | OpenJS Foundation / Node.js | Version numbers, security flags, CVE IDs, links. No description text. |
-| GeekNews, Hacker News, KISA 보호나라, Socket, StepSecurity, Aikido, Snyk blogs | Site terms | **Title and link only** (discovery signals). No body, summary or comments. |
+| GeekNews, Hacker News, KISA (Boho-nara), Socket, StepSecurity, Aikido, Snyk blogs | Site terms | **Title and link only** (discovery signals). No body, summary or comments. |
 | endoflife.date (API v1) | [MIT](https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE), © endoflife.date contributors | Release-line names, EOL dates/flags, latest patch versions and dates, LTS/maintained flags (`runtimes` section). Java uses the Eclipse Temurin line as the reference. |
 | OSV.dev API (skill, opt-in `--online-osv` only) | [OSV data sources](https://google.github.io/osv.dev/data) per record | Queried at run time on the user's machine; IDs, ranges and severity are used locally and are not redistributed by this project. |
 

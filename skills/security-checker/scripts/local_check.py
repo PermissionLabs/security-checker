@@ -59,13 +59,13 @@ def verify_record(path):
     d = os.path.dirname(os.path.abspath(path))
     rec_path = os.path.join(d, "verification.json")
     if not os.path.isfile(rec_path):
-        raise InputError("verification.json 없음: fetch_verify.py로 먼저 검증하세요")
+        raise InputError("verification.json missing: verify with fetch_verify.py first")
     with open(rec_path) as f:
         rec = json.load(f)
     with open(path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()
     if rec.get("sha256") != digest:
-        raise InputError("advisories.json이 검증 이후 바뀌었습니다")
+        raise InputError("advisories.json changed after verification")
     return rec
 
 
@@ -106,12 +106,12 @@ def resolve_projects(project_args=(), scan_root=None, scan_depth=2):
             name, path = m.group(1), m.group(2)
         path = os.path.realpath(os.path.expanduser(path))
         if not os.path.isdir(path):
-            raise InputError(f"프로젝트 폴더가 아님: {name or os.path.basename(path)}")
+            raise InputError(f"not a project folder: {name or os.path.basename(path)}")
         entries.append((name or _label(os.path.basename(path)), path))
     if scan_root:
         root = os.path.realpath(os.path.expanduser(scan_root))
         if not os.path.isdir(root):
-            raise InputError("--scan-root 가 폴더가 아님")
+            raise InputError("--scan-root is not a folder")
         for p in lockfiles.discover_projects(root, scan_depth):
             rel = os.path.relpath(p, root)
             lab = _label(os.path.basename(root)) if rel == "." else "/".join(_label(x) for x in rel.split(os.sep))
@@ -169,8 +169,8 @@ def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_s
         for u in res["unchecked"]:
             unchecked.append({"scope": "project", "project": label, **u})
         if not res["packages"] and not res["runtimes"] and not res["actions"]:
-            unchecked.append({"scope": "project", "project": label, "what": "(프로젝트)",
-                              "reason": "지원하는 lockfile·매니페스트를 찾지 못함"})
+            unchecked.append({"scope": "project", "project": label, "what": "(project)",
+                              "reason": "no supported lockfile or manifest found"})
     for scope, project, pkgs in pkg_sets:
         for p in pkgs:
             index(scope, project, p["ecosystem"], p["name"], p.get("version"))
@@ -189,10 +189,10 @@ def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_s
         osv_meta.update({"packages_sent": meta["packages_sent"], "endpoint": "api.osv.dev", "error": meta["error"]})
         if meta["truncated"]:
             unchecked.append({"scope": "machine", "project": None, "what": "online OSV",
-                              "reason": f"상세 조회 상한({osv_online.MAX_DETAILS}건) 초과분은 평가하지 않음"})
+                              "reason": f"results beyond the detail lookup limit ({osv_online.MAX_DETAILS}) were not evaluated"})
         if meta["error"]:
             unchecked.append({"scope": "machine", "project": None, "what": "online OSV",
-                              "reason": f"조회 실패({meta['error']})"})
+                              "reason": f"lookup failed ({meta['error']})"})
         eval_items += osv_online.to_items(records)
 
     acc = Acc(prev_keys=(prev_snapshot or {}).get("advisory_keys"))
@@ -202,8 +202,8 @@ def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_s
     evaluate_runtimes(rt_records, runtimes, reference, today, acc, unchecked, vendor_matched)
     evaluate_config(action_sets, acc)
     if runtimes is None:
-        unchecked.append({"scope": "machine", "project": None, "what": "런타임 EOL 표",
-                          "reason": "피드에 runtimes 섹션이 없어 EOL·최신 패치 점검을 하지 못함"})
+        unchecked.append({"scope": "machine", "project": None, "what": "runtime EOL table",
+                          "reason": "the feed has no runtimes section, so EOL and latest-patch checks were skipped"})
     findings = finalize(acc)
 
     labels = [lab for lab, _ in projects]
@@ -264,12 +264,12 @@ def main(argv=None):
         projects = resolve_projects(a.project, a.scan_root, a.scan_depth)
         repo = repo_root_of(HERE)
         if repo and is_inside(state, repo):
-            raise InputError("상태 폴더가 이 리포 안에 있습니다. 리포 밖 경로를 쓰세요")
+            raise InputError("the state folder is inside this repo; use a path outside it")
         for _, path in projects:
             if is_inside(state, path):
-                raise InputError("상태 폴더가 점검 대상 프로젝트 안에 있습니다")
+                raise InputError("the state folder is inside a project being checked")
         if a.cache_days < 1:
-            raise InputError("--cache-days 는 1 이상")
+            raise InputError("--cache-days must be 1 or more")
         today = date.fromisoformat(a.today) if a.today else date.today()
         schema = load_schema()
         ensure_private_dir(state)
@@ -286,7 +286,7 @@ def main(argv=None):
             try:
                 docs.append(check_doc(doc, schema))
             except InputError:
-                problems.append({"what": f"feed-cache/{doc.get('tag', '?')}", "reason": "스키마 검증 실패(제외함)"})
+                problems.append({"what": f"feed-cache/{doc.get('tag', '?')}", "reason": "schema validation failed (skipped)"})
         extra += [{"scope": "machine", "project": None, **pr} for pr in problems]
         if a.unverified_dev_input:
             verification = "UNVERIFIED"
@@ -294,9 +294,9 @@ def main(argv=None):
             doc.setdefault("tag", os.path.basename(a.unverified_dev_input))
             docs.append(doc)
         if not docs:
-            raise InputError("사용할 피드가 없습니다. fetch_verify.py로 먼저 받으세요")
+            raise InputError("no feed to use; fetch one with fetch_verify.py first")
     except (InputError, OSError, json.JSONDecodeError, ValueError) as e:
-        print(f"입력 거부: {e}. 점검을 중단합니다.", file=sys.stderr)
+        print(f"Input rejected: {e}. Stopping the check.", file=sys.stderr)
         return 2
 
     prev_dir = history.latest_run(state)
@@ -304,9 +304,9 @@ def main(argv=None):
     prev_run = history.load_report_header(prev_dir).get("generated_at") if prev_dir else None
 
     if a.online_osv:
-        print("[online-osv] 켜짐: api.osv.dev 에 (생태계, 패키지명, 버전) 목록만 보냅니다. "
-              "경로·파일명·프로젝트명·호스트명·사용자명은 보내지 않습니다. "
-              "보낸 목록은 실행 폴더의 osv-request.json 에 남습니다.", file=sys.stderr)
+        print("[online-osv] on: sending only (ecosystem, package name, version) tuples to api.osv.dev. "
+              "No paths, file names, project names, hostnames or usernames are sent. "
+              "The list sent is saved as osv-request.json in the run folder.", file=sys.stderr)
     now = a.now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     rep, md, snap, payload = check(docs, machine_scope=not a.no_machine, projects=projects, today=today, now=now,
                                    prev_snapshot=prev_snapshot, prev_run=prev_run,
@@ -314,8 +314,8 @@ def main(argv=None):
                                    verification=verification, cache_days=a.cache_days, extra_unchecked=extra)
     if a.online_osv:
         osv = rep["header"]["input"]["online_osv"]
-        print(f"[online-osv] 전송한 패키지 {osv['packages_sent']}건"
-              + (f", 오류: {osv['error']}" if osv["error"] else ""), file=sys.stderr)
+        print(f"[online-osv] packages sent: {osv['packages_sent']}"
+              + (f", error: {osv['error']}" if osv["error"] else ""), file=sys.stderr)
 
     run_dir = os.path.join(state, "runs", now[:10], re.sub(r"[^0-9TZ]", "", now[10:]) or "run")
     n, base = 1, run_dir

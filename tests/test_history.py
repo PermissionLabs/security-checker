@@ -52,7 +52,7 @@ class HistoryTests(unittest.TestCase):
         c = rep["changes"]["counts"]
         self.assertEqual((c["new"], c["resolved"], c["changed"]), (0, 0, 0))
         self.assertEqual(c["unchanged"], len(rep["findings"]))
-        self.assertIn("변경 없음.", md)
+        self.assertIn("No changes.", md)
 
     def test_new_advisory(self):
         _, _, s1, _ = check(self.items, self.projects)
@@ -96,7 +96,7 @@ class HistoryTests(unittest.TestCase):
         rep, _, _, _ = check(items, self.projects, prev=s1)
         e = [e for e in rep["changes"]["entries"] if e["change"] == "changed"][0]
         self.assertEqual(e["causes"][0]["code"], "advisory_changed")
-        for part in ("fixed 1.2.5→1.2.6", "KEV 등재", "우선순위 high→urgent"):
+        for part in ("fixed 1.2.5→1.2.6", "added to KEV", "priority high→urgent"):
             self.assertIn(part, e["causes"][0]["text"])
 
     def test_advisory_removed(self):
@@ -132,10 +132,10 @@ class HistoryTests(unittest.TestCase):
         _, _, s1, _ = check(self.items, projects)
         items = self.items + [_feed.item("GHSA-scfx-http-0003", "npm", "scfx-http", [{"introduced": "0", "fixed": "9.0.0"}])]
         rep, md, _, _ = check(items, projects, prev=s1)
-        lines = [l for l in md.splitlines() if l.startswith("- [새로 생김]")]
+        lines = [l for l in md.splitlines() if l.startswith("- [new]")]
         self.assertEqual(len(lines), 1)
         self.assertIn("project:api, project:web", lines[0])
-        self.assertIn("새 advisory가 피드에 추가됨", lines[0])
+        self.assertIn("new advisory added to the feed", lines[0])
 
 
 class StateStorageTests(unittest.TestCase):

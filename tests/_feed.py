@@ -17,7 +17,7 @@ def item(iid, eco, product, ranges, *, itype="vulnerability", aliases=(), level=
     it["aliases"] = list(aliases)
     it["affected"].append(make_affected(product, eco, ranges, list(versions), None, "osv"))
     it["sources"].append(source_ref("osv", f"https://osv.dev/vulnerability/{iid}", NOW))
-    it["summary_ko"] = "테스트 항목"
+    it["summary_ko"] = "test item"
     it["severity"]["level"] = level
     if cvss is not None:
         it["severity"]["cvss"] = {"score": cvss, "vector": None, "source": "test"}
@@ -109,7 +109,7 @@ MACHINE = {
     "packages": [
         {"ecosystem": "npm", "name": "scfx-typo-squat", "version": "1.0.0", "location": "npm -g", "direct": True},
         {"ecosystem": "npm", "name": "node-forge", "version": "1.2.1", "location": "npm -g", "direct": True},
-        {"ecosystem": "PyPI", "name": "scfx_requests", "version": "2.0.0", "location": "pip (사용자)", "direct": True},
+        {"ecosystem": "PyPI", "name": "scfx_requests", "version": "2.0.0", "location": "pip (user)", "direct": True},
     ],
     "runtimes": [
         {"runtime": "python", "version": "3.13.0", "location": "python3"},
@@ -117,5 +117,5 @@ MACHINE = {
         {"runtime": "openssl", "version": "3.0.13", "location": "brew"},
         {"runtime": "openssh", "version": "9.8p1", "location": "ssh"},
     ],
-    "unchecked": [{"what": "deno", "reason": "설치 안 됨 또는 실행 실패"}],
+    "unchecked": [{"what": "deno", "reason": "not installed or failed to run"}],
 }

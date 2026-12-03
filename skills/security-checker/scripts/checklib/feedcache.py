@@ -90,7 +90,7 @@ def load(state_dir, today: date, days=DEFAULT_DAYS, prune=True):
         try:
             fd = date.fromisoformat(ent.get("feed_date", ""))
         except ValueError:
-            problems.append({"what": f"feed-cache/{tag}", "reason": "색인 항목 손상"})
+            problems.append({"what": f"feed-cache/{tag}", "reason": "index entry corrupted"})
             continue
         path = os.path.join(d, ent.get("file", ""))
         if fd < cutoff:
@@ -98,13 +98,13 @@ def load(state_dir, today: date, days=DEFAULT_DAYS, prune=True):
                 os.remove(path)
             continue
         if not TAG_RE.match(tag) or not os.path.isfile(path) or _sha(path) != ent.get("sha256"):
-            problems.append({"what": f"feed-cache/{tag}", "reason": "캐시 파일이 검증 기록과 다름(제외함)"})
+            problems.append({"what": f"feed-cache/{tag}", "reason": "cached file does not match its verification record (skipped)"})
             continue
         try:
             with open(path, encoding="utf-8") as f:
                 docs.append(json.load(f))
         except (OSError, json.JSONDecodeError):
-            problems.append({"what": f"feed-cache/{tag}", "reason": "캐시 파일을 읽지 못함"})
+            problems.append({"what": f"feed-cache/{tag}", "reason": "could not read cached file"})
     if prune and os.path.isdir(d):
         fresh = {k: v for k, v in idx.items() if v.get("feed_date", "") >= cutoff.isoformat()}
         if fresh.keys() != idx.keys():

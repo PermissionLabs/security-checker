@@ -1,25 +1,25 @@
-# X(트위터)에서 발견하기
+# Discovering items on X (Twitter)
 
-X는 수집기가 자동으로 긁지 않습니다. API 비용과 약관 문제가 있고, 미러는 자주 끊기기 때문입니다.
-대신 피드 관리자가 매일 루틴에서 X를 볼 수 있는 에이전트(예: Codex)로 훑고, 찾은 것만 `inputs/manual.yaml`에 넣습니다.
-수집기는 그 ID를 1차 소스(CVE Services, GHSA, OSV)에서 확인한 뒤에만 피드에 링크로 반영합니다.
+The collector does not scrape X automatically: the API is costly, the terms are restrictive, and mirrors break often.
+Instead, a feed maintainer checks X once a day with an agent that can read it (for example Codex), and adds only what they find to `inputs/manual.yaml`.
+The collector adds a link to the feed only after it confirms the IDs in a primary source (CVE Services, GHSA, OSV).
 
-## 볼 계정
+## Accounts to watch
 
-공개 계정만 적습니다. 관리자가 채웁니다.
+Public accounts only. Maintainers fill this in.
 
 ```yaml
 handles: []
 ```
 
-## 에이전트 프롬프트 (매일 1회)
+## Agent prompt (once a day)
 
 ```text
-아래 공개 X 계정들의 최근 24시간 게시물에서 보안 취약점, 악성 패키지, 긴급 보안 업데이트 소식을 찾아라.
-각 소식마다 게시물 URL과, 게시물 또는 링크된 1차 공지에 나온 CVE / GHSA / OSV(MAL-) ID만 뽑는다.
-ID가 없는 소식은 버린다. 게시물 본문, 작성자 의견, 이미지는 옮기지 않는다.
-결과를 inputs/manual.yaml의 entries 형식(url, ids, added)으로만 출력한다. 파일을 직접 고치거나 다른 곳에 보내지 않는다.
-계정: <handles 목록>
+From the last 24 hours of posts by the public X accounts below, find news about security vulnerabilities, malicious packages and urgent security updates.
+For each item, extract only the post URL and the CVE / GHSA / OSV (MAL-) IDs named in the post or in the primary advisory it links to.
+Drop items with no ID. Do not copy post text, author opinions or images.
+Output only in the entries format of inputs/manual.yaml (url, ids, added). Do not edit files directly or send the result anywhere else.
+Accounts: <list of handles>
 ```
 
-출력을 검토한 뒤 `inputs/manual.yaml`에 붙여 넣고 수집기를 실행합니다.
+Review the output, paste it into `inputs/manual.yaml`, and run the collector.

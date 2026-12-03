@@ -19,7 +19,7 @@ def sample_item():
     it = new_item("GHSA-aaaa-bbbb-cccc", "malware", "Malicious code in demo-pkg (npm)", NOW)
     it["affected"].append(make_affected("demo-pkg", "npm", [{"introduced": "0"}], [], "all versions", "ghsa"))
     it["sources"].append(source_ref("ghsa", "https://github.com/advisories/GHSA-aaaa-bbbb-cccc", NOW))
-    it["summary_ko"] = "테스트"
+    it["summary_ko"] = "test"
     attach_templates(it)
     compute_priority(it)
     return it

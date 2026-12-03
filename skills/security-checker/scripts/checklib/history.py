@@ -15,17 +15,17 @@ import os
 from .evaluate import norm_name
 
 CAUSES = {
-    "advisory_added": "새 advisory가 피드에 추가됨",
-    "version_changed": "로컬 설치 버전이 바뀜",
-    "project_added": "프로젝트가 추가됨",
-    "project_removed": "프로젝트가 제거됨",
-    "scope_added": "점검 범위에 machine이 추가됨",
-    "scope_removed": "점검 범위에서 machine이 빠짐",
-    "advisory_changed": "advisory 내용이 바뀜",
-    "advisory_removed": "advisory가 피드에서 빠짐(철회 또는 캐시 기간 경과)",
-    "eol_reached": "런타임 EOL 도달",
-    "runtime_data_changed": "런타임 기준 데이터가 바뀜",
-    "other": "판정 기준 변경(기타)",
+    "advisory_added": "new advisory added to the feed",
+    "version_changed": "installed version changed",
+    "project_added": "project added",
+    "project_removed": "project removed",
+    "scope_added": "machine added to the check scope",
+    "scope_removed": "machine removed from the check scope",
+    "advisory_changed": "advisory updated",
+    "advisory_removed": "advisory no longer in the feed (withdrawn or past the cache window)",
+    "eol_reached": "runtime reached EOL",
+    "runtime_data_changed": "runtime reference data changed",
+    "other": "evaluation rules changed (other)",
 }
 RUNTIME_ADVISORIES = {"runtime-eol", "runtime-outdated", "browser-outdated", "unpinned-action"}
 
@@ -67,26 +67,26 @@ def _versions(snapshot, f):
 
 
 def _fmt(vs):
-    return ", ".join(vs) if vs else "없음"
+    return ", ".join(vs) if vs else "none"
 
 
 def _cause(code, detail=None):
-    text = CAUSES[code] + (f"({detail})" if detail else "")
+    text = CAUSES[code] + (f" ({detail})" if detail else "")
     return {"code": code, "text": text}
 
 
 def _advisory_detail(a, b):
     parts = []
     if a.get("fixed") != b.get("fixed"):
-        parts.append("fixed 버전")
+        parts.append("fixed version")
     if a.get("severity") != b.get("severity"):
-        parts.append(f"심각도 {a.get('severity')}→{b.get('severity')}")
+        parts.append(f"severity {a.get('severity')}→{b.get('severity')}")
     if a.get("kev") != b.get("kev"):
-        parts.append("KEV 등재" if b.get("kev") else "KEV 해제")
+        parts.append("added to KEV" if b.get("kev") else "removed from KEV")
     if a.get("priority") != b.get("priority"):
-        parts.append(f"우선순위 {a.get('priority')}→{b.get('priority')}")
+        parts.append(f"priority {a.get('priority')}→{b.get('priority')}")
     if a.get("withdrawn") != b.get("withdrawn"):
-        parts.append("철회" if b.get("withdrawn") else "철회 취소")
+        parts.append("withdrawn" if b.get("withdrawn") else "withdrawal reversed")
     return ", ".join(parts)
 
 
@@ -101,7 +101,7 @@ def _runtime_change(prev, cur, f):
             if a and a != b:
                 det = []
                 if a.get("latest") != b.get("latest"):
-                    det.append(f"최신 {a.get('latest')}→{b.get('latest')}")
+                    det.append(f"latest {a.get('latest')}→{b.get('latest')}")
                 if a.get("eol") != b.get("eol"):
                     det.append(f"EOL {a.get('eol')}→{b.get('eol')}")
                 return False, ", ".join(det) or None
@@ -152,7 +152,7 @@ def explain_resolved(prev, cur, f):
         k = inv_key(f["scope"], f["project"], f["ecosystem"], f["package"])
         if any(c["advisory"] == "runtime-eol" and inv_key(c["scope"], c["project"], c["ecosystem"], c["package"]) == k
                for c in cur.get("findings", {}).values()):
-            causes.append(_cause("eol_reached", "패치 미적용 항목이 EOL 항목으로 바뀜"))
+            causes.append(_cause("eol_reached", "outdated-patch finding became an EOL finding"))
     if not causes and f["advisory"] in ("runtime-eol", "runtime-outdated"):
         _, det = _runtime_change(prev, cur, f)
         causes.append(_cause("runtime_data_changed", det))
@@ -168,13 +168,13 @@ def explain_changed(prev, cur, pf, cf):
         causes.append(_cause("version_changed", f"{_fmt(pf.get('installed'))}→{_fmt(cf.get('installed'))}"))
     adv = []
     if pf.get("fixed") != cf.get("fixed"):
-        adv.append(f"fixed {pf.get('fixed') or '없음'}→{cf.get('fixed') or '없음'}")
+        adv.append(f"fixed {pf.get('fixed') or 'none'}→{cf.get('fixed') or 'none'}")
     if pf.get("severity") != cf.get("severity"):
-        adv.append(f"심각도 {pf.get('severity')}→{cf.get('severity')}")
+        adv.append(f"severity {pf.get('severity')}→{cf.get('severity')}")
     if pf.get("kev") != cf.get("kev"):
-        adv.append("KEV 등재" if cf.get("kev") else "KEV 해제")
+        adv.append("added to KEV" if cf.get("kev") else "removed from KEV")
     if pf.get("priority") != cf.get("priority"):
-        adv.append(f"우선순위 {pf.get('priority')}→{cf.get('priority')}")
+        adv.append(f"priority {pf.get('priority')}→{cf.get('priority')}")
     if adv:
         code = "runtime_data_changed" if cf["advisory"] in ("runtime-eol", "runtime-outdated", "browser-outdated") \
             else "advisory_changed"

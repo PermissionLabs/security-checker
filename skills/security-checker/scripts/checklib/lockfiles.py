@@ -566,7 +566,7 @@ def scan_project(proj: str) -> dict:
         try:
             return read_text(os.path.join(proj, name))
         except (LockfileError, OSError) as e:
-            unchecked.append({"what": name, "reason": f"읽기 실패({e})"})
+            unchecked.append({"what": name, "reason": f"read failed ({e})"})
             return None
 
     def add(eco, items, fname, direct=None):
@@ -581,7 +581,7 @@ def scan_project(proj: str) -> dict:
         try:
             return fn(text)
         except LockfileError as e:
-            unchecked.append({"what": fname, "reason": f"파싱 실패({e})"})
+            unchecked.append({"what": fname, "reason": f"parse failed ({e})"})
             return None
 
     # JavaScript
@@ -591,7 +591,7 @@ def scan_project(proj: str) -> dict:
         try:
             direct = parse_package_json_direct(pj)
         except LockfileError as e:
-            unchecked.append({"what": "package.json", "reason": f"파싱 실패({e})"})
+            unchecked.append({"what": "package.json", "reason": f"parse failed ({e})"})
     found_js = False
     for fname, fn in JS_LOCKS:
         res = run(fname, fn)
@@ -599,9 +599,9 @@ def scan_project(proj: str) -> dict:
             found_js = True
             add("npm", res, fname, direct)
     if os.path.lexists(os.path.join(proj, "bun.lockb")) and not os.path.lexists(os.path.join(proj, "bun.lock")):
-        unchecked.append({"what": "bun.lockb", "reason": "바이너리 lockfile은 읽지 않음(bun.lock 텍스트 형식 필요)"})
+        unchecked.append({"what": "bun.lockb", "reason": "binary lockfile is not read (needs the bun.lock text format)"})
     elif pj is not None and not found_js:
-        unchecked.append({"what": "package.json", "reason": "lockfile 없음: 설치 버전을 알 수 없음"})
+        unchecked.append({"what": "package.json", "reason": "no lockfile: installed versions unknown"})
 
     # Python
     found_py = False
@@ -619,10 +619,10 @@ def scan_project(proj: str) -> dict:
             pinned, unpinned = res
             add("PyPI", pinned, fname)
             if unpinned:
-                unchecked.append({"what": fname, "reason": f"버전이 고정되지 않은 요구 {unpinned}건(== 고정만 점검)"})
+                unchecked.append({"what": fname, "reason": f"{unpinned} requirement(s) without a pinned version (only == pins are checked)"})
     if not found_py and (os.path.lexists(os.path.join(proj, "pyproject.toml"))
                          or os.path.lexists(os.path.join(proj, "Pipfile"))):
-        unchecked.append({"what": "pyproject.toml/Pipfile", "reason": "lockfile 없음: 설치 버전을 알 수 없음"})
+        unchecked.append({"what": "pyproject.toml/Pipfile", "reason": "no lockfile: installed versions unknown"})
 
     # Go
     gm = run("go.mod", parse_go_mod)
@@ -633,7 +633,7 @@ def scan_project(proj: str) -> dict:
         if gm["toolchain"] or gm["go"]:
             runtimes.append({"runtime": "go", "version": gm["toolchain"] or gm["go"], "location": "go.mod"})
         if gm["local_replaces"]:
-            unchecked.append({"what": "go.mod", "reason": f"로컬 경로 replace {gm['local_replaces']}건은 점검하지 않음"})
+            unchecked.append({"what": "go.mod", "reason": f"{gm['local_replaces']} local-path replace(s) not checked"})
     gs = run("go.sum", parse_go_sum)
     if gs is not None:
         add("Go", [(m, v) for m, v in gs if m not in in_mod], "go.sum")
@@ -643,7 +643,7 @@ def scan_project(proj: str) -> dict:
     if res is not None:
         add("crates.io", res, "Cargo.lock")
     elif os.path.lexists(os.path.join(proj, "Cargo.toml")):
-        unchecked.append({"what": "Cargo.toml", "reason": "Cargo.lock 없음: 설치 버전을 알 수 없음"})
+        unchecked.append({"what": "Cargo.toml", "reason": "no Cargo.lock: installed versions unknown"})
 
     # Java
     found_gradle = False
@@ -656,13 +656,13 @@ def scan_project(proj: str) -> dict:
             add("Maven", res, fname)
     if not found_gradle and (os.path.lexists(os.path.join(proj, "build.gradle"))
                              or os.path.lexists(os.path.join(proj, "build.gradle.kts"))):
-        unchecked.append({"what": "build.gradle", "reason": "gradle.lockfile 없음: Gradle을 실행하지 않으므로 해석 불가"})
+        unchecked.append({"what": "build.gradle", "reason": "no gradle.lockfile: cannot resolve without running Gradle"})
     res = run("pom.xml", parse_pom)
     if res is not None:
         pom_pkgs, unresolved = res
         add("Maven", pom_pkgs, "pom.xml")
         if unresolved:
-            unchecked.append({"what": "pom.xml", "reason": f"명시 버전이 없는 의존성 {unresolved}건(부모 POM·BOM은 해석하지 않음)"})
+            unchecked.append({"what": "pom.xml", "reason": f"{unresolved} dependency(ies) without an explicit version (parent POMs and BOMs are not resolved)"})
 
     # Ruby
     res = run("Gemfile.lock", parse_gemfile_lock)
@@ -672,14 +672,14 @@ def scan_project(proj: str) -> dict:
         if ruby:
             runtimes.append({"runtime": "ruby", "version": ruby, "location": "Gemfile.lock"})
     elif os.path.lexists(os.path.join(proj, "Gemfile")):
-        unchecked.append({"what": "Gemfile", "reason": "Gemfile.lock 없음: 설치 버전을 알 수 없음"})
+        unchecked.append({"what": "Gemfile", "reason": "no Gemfile.lock: installed versions unknown"})
 
     # PHP
     res = run("composer.lock", parse_composer_lock)
     if res is not None:
         add("Packagist", res, "composer.lock")
     elif os.path.lexists(os.path.join(proj, "composer.json")):
-        unchecked.append({"what": "composer.json", "reason": "composer.lock 없음: 설치 버전을 알 수 없음"})
+        unchecked.append({"what": "composer.json", "reason": "no composer.lock: installed versions unknown"})
 
     # GitHub Actions
     wf_dir = os.path.join(proj, ".github", "workflows")
