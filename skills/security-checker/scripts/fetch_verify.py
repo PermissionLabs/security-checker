@@ -43,7 +43,7 @@ from checklib import feedcache  # noqa: E402
 from checklib.jsonschema_lite import validate  # noqa: E402
 from checklib.paths import default_state_dir  # noqa: E402
 
-REPO = "permissionlabs/security-checker"
+REPO = "PermissionLabs/security-checker"
 SIGNER_WORKFLOW = f"{REPO}/.github/workflows/release-prep.yml"
 ASSETS = ("advisories.json", "release-notes.md", "SHA256SUMS")
 TAG_RE = re.compile(r"^v(\d{4})\.(\d{2})\.(\d{2})(?:\.\d+)?$")

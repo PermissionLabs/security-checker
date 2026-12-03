@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/permissionlabs/security-checker/schema/report.schema.json",
+  "$id": "https://github.com/PermissionLabs/security-checker/schema/report.schema.json",
   "title": "security-checker local report",
   "description": "report.json written by skills/security-checker/scripts/local_check.py. Stays on the user's machine. The only run timestamp is header.generated_at.",
   "type": "object",

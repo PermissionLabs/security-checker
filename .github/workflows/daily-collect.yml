@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write # commit feed/YYYY-MM-DD.json only
+    outputs:
+      date: ${{ steps.out.outputs.date }}
+      ref: ${{ steps.out.outputs.ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -45,23 +48,6 @@ jobs:
           else
             python scripts/leak_check.py --root . --no-denylist
           fi
-      - name: Release notes preview (no tag, no release)
-        run: |
-          set +e
-          python -m collector release --date "${FEED_DATE}" --out dist
-          rc=$?
-          set -e
-          if [ "$rc" -eq 3 ]; then
-            echo "No actionable items for ${FEED_DATE}: no release." >> "$GITHUB_STEP_SUMMARY"
-          elif [ "$rc" -eq 0 ]; then
-            {
-              echo "Actionable items found. A maintainer can run release-prep.yml with date=${FEED_DATE}."
-              echo
-              head -c 60000 "dist/v$(echo "${FEED_DATE}" | tr - .)/release-notes.md"
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            exit "$rc"
-          fi
       - name: Commit feed
         run: |
           git config user.name "github-actions[bot]"
@@ -73,3 +59,19 @@ jobs:
             git commit -m "feed: ${FEED_DATE}"
             git push origin HEAD:main
           fi
+      - name: Outputs for release
+        id: out
+        run: |
+          echo "date=${FEED_DATE}" >> "$GITHUB_OUTPUT"
+          echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: collect
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/release-prep.yml
+    with:
+      date: ${{ needs.collect.outputs.date }}
+      ref: ${{ needs.collect.outputs.ref }}

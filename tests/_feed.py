@@ -97,7 +97,7 @@ def feed(items=None, runtimes=RUNTIMES, feed_date="2026-12-03"):
 
 def advisories(items=None, runtimes=RUNTIMES, feed_date="2026-12-03"):
     f = feed(items, runtimes, feed_date)
-    doc = {"schema_version": "1.1", "kind": "advisories", "repo": "permissionlabs/security-checker",
+    doc = {"schema_version": "1.1", "kind": "advisories", "repo": "PermissionLabs/security-checker",
            "tag": "v" + feed_date.replace("-", "."), "feed_date": feed_date, "generated_at": f["generated_at"],
            "items": f["items"], "reference": f["reference"], "notice": "n"}
     if runtimes:

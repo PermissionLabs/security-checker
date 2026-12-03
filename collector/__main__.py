@@ -2,7 +2,7 @@
   python3 -m collector run      [--date YYYY-MM-DD] [--sources a,b] [--with-nvd]
   python3 -m collector validate feed/YYYY-MM-DD.json [...]
   python3 -m collector release  --date YYYY-MM-DD [--out dist]
-Exit codes: 0 ok, 1 error, 3 release: nothing actionable (no release).
+Exit codes: 0 ok, 1 error, 3 release: feed has no items (no release).
 """
 from __future__ import annotations
 
@@ -66,9 +66,9 @@ def main(argv=None):
     if a.cmd == "release":
         n, out = build(os.path.join(a.feed_dir, f"{a.date}.json"), a.out)
         if not out:
-            print("no actionable items: no release for this date")
+            print("no items: no release for this date")
             return 3
-        print(f"{n} actionable items -> {os.path.relpath(out, REPO_ROOT)}")
+        print(f"release built ({n} actionable) -> {os.path.relpath(out, REPO_ROOT)}")
         return 0
     return 1
 

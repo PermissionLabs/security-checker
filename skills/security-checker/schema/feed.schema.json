@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/permissionlabs/security-checker/schema/feed.schema.json",
+  "$id": "https://github.com/PermissionLabs/security-checker/schema/feed.schema.json",
   "title": "security-checker daily feed",
   "description": "Root validates feed/YYYY-MM-DD.json. $defs.advisories validates the release asset advisories.json.",
   "type": "object",
@@ -266,7 +266,7 @@
       "properties": {
         "schema_version": {"enum": ["1.0", "1.1"]},
         "kind": {"const": "advisories"},
-        "repo": {"const": "permissionlabs/security-checker"},
+        "repo": {"const": "PermissionLabs/security-checker"},
         "tag": {"type": "string", "pattern": "^v[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$"},
         "feed_date": {"type": "string", "format": "date"},
         "generated_at": {"type": "string", "format": "date-time"},

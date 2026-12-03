@@ -74,7 +74,7 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(validate(f, self.schema))
 
     def test_advisories_def(self):
-        doc = {"schema_version": "1.0", "kind": "advisories", "repo": "permissionlabs/security-checker",
+        doc = {"schema_version": "1.0", "kind": "advisories", "repo": "PermissionLabs/security-checker",
                "tag": "v2026.12.03", "feed_date": "2026-12-03", "generated_at": "2026-12-03T12:00:00Z",
                "items": [sample_item()], "reference": {}, "notice": "n"}
         self.assertEqual(validate(doc, self.schema["$defs"]["advisories"], root=self.schema), [])

@@ -20,7 +20,7 @@ TAG = "v2026.12.03"
 
 def make_assets(tamper_sums=False, wrong_repo=False):
     adv = {"schema_version": "1.0", "kind": "advisories",
-           "repo": "someone/else" if wrong_repo else "permissionlabs/security-checker",
+           "repo": "someone/else" if wrong_repo else "PermissionLabs/security-checker",
            "tag": TAG, "feed_date": "2026-12-03", "generated_at": "2026-12-03T12:00:00Z",
            "items": [_item()], "reference": {}, "notice": "n"}
     files = {"advisories.json": json.dumps(adv).encode(), "release-notes.md": b"# notes\n"}
@@ -60,7 +60,7 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(rec["checks"], ["sha256sums", "release_immutable", "release_asset", "attestation", "schema"])
         self.assertTrue(os.path.exists(os.path.join(dest, "verification.json")))
         self.assertIn("--signer-workflow", calls[2])
-        self.assertIn("permissionlabs/security-checker/.github/workflows/release-prep.yml", calls[2])
+        self.assertIn("PermissionLabs/security-checker/.github/workflows/release-prep.yml", calls[2])
 
     def _assert_stops(self, **kw):
         with self.assertRaises(VerificationError):

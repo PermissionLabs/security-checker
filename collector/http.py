@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-USER_AGENT = "security-checker-feed/0.1 (+https://github.com/permissionlabs/security-checker)"
+USER_AGENT = "security-checker-feed/0.1 (+https://github.com/PermissionLabs/security-checker)"
 DEFAULT_TIMEOUT = 20
 MAX_BYTES = 25 * 1024 * 1024
 

@@ -29,7 +29,7 @@ Skill side (not the collector):
 
 | Use | Endpoint | Terms | What is sent | Default |
 |---|---|---|---|---|
-| Release download/verification | `https://github.com/permissionlabs/security-checker/releases/download/...`, `https://api.github.com/repos/permissionlabs/security-checker/releases` | GitHub terms | nothing but the request for the public release | on (step 1) |
+| Release download/verification | `https://github.com/PermissionLabs/security-checker/releases/download/...`, `https://api.github.com/repos/PermissionLabs/security-checker/releases` | GitHub terms | nothing but the request for the public release | on (step 1) |
 | `--online-osv` | `https://api.osv.dev/v1/querybatch`, `https://api.osv.dev/v1/vulns/{id}` | [OSV.dev API](https://google.github.io/osv.dev/api/); record data under each source's license (see NOTICE.md) | (ecosystem, package name, version) triples and the advisory IDs returned; no paths, file names, project names, host or user names | **off** (opt-in) |
 
 Notes on endoflife.date: the project's data and code are MIT licensed ([LICENSE](https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE)); the API is free and unauthenticated. We keep facts only (versions and dates) and link each product page. Java lines use the `eclipse-temurin` product as the reference OpenJDK build; other vendors (Oracle, Corretto, Zulu) may have different support dates.

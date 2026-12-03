@@ -4,7 +4,7 @@ description: Checks this machine (OS, runtimes, global packages, crypto librarie
 license: MIT
 compatibility: Requires python3 (3.11+) and the GitHub CLI (gh) for release verification. Works in Claude Code, Codex and Antigravity.
 metadata:
-  repository: https://github.com/permissionlabs/security-checker
+  repository: https://github.com/PermissionLabs/security-checker
   version: "0.2.0"
 ---
 

@@ -1,45 +1,63 @@
 name: release-prep
 
-# Builds release assets for one feed date and attests them (Sigstore, keyless).
-# It does NOT create a tag or a release; a maintainer does that by hand.
+# Builds, attests (Sigstore, keyless) and publishes the daily release.
+# Called by daily-collect.yml after the feed commit; can also be run by hand.
 # The receiving skill verifies with:
-#   gh attestation verify advisories.json -R permissionlabs/security-checker \
-#     --signer-workflow permissionlabs/security-checker/.github/workflows/release-prep.yml
+#   gh attestation verify advisories.json -R PermissionLabs/security-checker \
+#     --signer-workflow PermissionLabs/security-checker/.github/workflows/release-prep.yml
 
 on:
+  workflow_call:
+    inputs:
+      date:
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       date:
         description: "Feed date (YYYY-MM-DD)"
         required: true
         type: string
+      ref:
+        description: "Commit or branch that contains feed/<date>.json"
+        required: false
+        default: main
+        type: string
 
 permissions: {}
 
+concurrency:
+  group: release-${{ inputs.date }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write # create the tag and release
       id-token: write # Sigstore OIDC for the attestation
       attestations: write
+    env:
+      FEED_DATE: ${{ inputs.date }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
       - name: Validate input
-        env:
-          FEED_DATE: ${{ inputs.date }}
         run: |
           if ! printf '%s' "${FEED_DATE}" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
             echo "invalid date" >&2
             exit 1
           fi
-          echo "FEED_DATE=${FEED_DATE}" >> "$GITHUB_ENV"
+          echo "TAG=v$(printf '%s' "${FEED_DATE}" | tr - .)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
       - name: Unit tests
         run: python -m unittest discover -s tests
       - name: Build release assets
@@ -49,20 +67,32 @@ jobs:
           rc=$?
           set -e
           if [ "$rc" -eq 3 ]; then
-            echo "No actionable items for ${FEED_DATE}; nothing to release." >&2
-            exit 1
+            echo "Feed for ${FEED_DATE} has no items; no release." >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            exit 0
           fi
           exit "$rc"
       - name: Attest release assets
+        if: env.SKIP != '1'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             dist/v*/advisories.json
             dist/v*/release-notes.md
             dist/v*/SHA256SUMS
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-assets
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
+      - name: Publish release (draft with assets, then publish so it becomes immutable)
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "${TAG} already exists; releases are immutable, not re-publishing." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          d="dist/${TAG}"
+          gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" --draft --target "$(git rev-parse HEAD)" \
+            --title "${TAG}" --notes-file "${d}/release-notes.md" \
+            "${d}/advisories.json" "${d}/release-notes.md" "${d}/SHA256SUMS"
+          gh release edit "${TAG}" -R "${GITHUB_REPOSITORY}" --draft=false
+          gh release verify "${TAG}" -R "${GITHUB_REPOSITORY}"
+          echo "Published ${TAG}." >> "$GITHUB_STEP_SUMMARY"
