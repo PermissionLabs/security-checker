@@ -6,6 +6,7 @@ import io
 import json
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 from checklib.versions import VersionError, ghsa_range_to_canonical, osv_ranges_to_canonical
 
@@ -24,8 +25,9 @@ CVE_API = "https://cveawg.mitre.org/api/cve/"
 CVE_DELTA = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/delta.json"
 NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
-OSV_DETAIL_CAP_MAL = 60
-OSV_DETAIL_CAP_OTHER = 20
+OSV_DETAIL_MAX = 2000  # hard upper bound on detail fetches per run (MAL first)
+OSV_DETAIL_WORKERS = 8  # api.osv.dev's per-host interval in http.py still applies
+OSV_ID_RE = re.compile(r"^[A-Z][A-Z0-9]*-[A-Za-z0-9._-]+$")
 GHSA_MAX_PAGES = 3
 
 SEVERITY_LEVEL = {"critical": "critical", "high": "high", "moderate": "moderate", "medium": "moderate",
@@ -204,6 +206,21 @@ def _osv_item(rec, now):
     return item
 
 
+def _fetch_osv_detail(fetcher, oid):
+    """Fetch one OSV record. Retries once on a 5xx or network error/timeout.
+    Returns (record, None) or (None, error text); never raises."""
+    for attempt in (1, 2):
+        try:
+            return fetcher.fetch(OSV_API + urllib.parse.quote(oid), expect="json", tag="osv").json(), None
+        except FetchError as e:
+            if attempt == 1 and (e.status is None or e.status >= 500):
+                continue
+            return None, str(e)
+        except ValueError as e:  # bad JSON
+            return None, f"bad JSON: {type(e).__name__}"
+    return None, "unreachable"
+
+
 def collect_osv(fetcher, window_start, now) -> SourceResult:
     res = SourceResult("osv")
     mal_ids, other_ids, errors = [], [], []
@@ -228,19 +245,21 @@ def collect_osv(fetcher, window_start, now) -> SourceResult:
                 mal_ids.append(oid)
             elif not oid.startswith("GHSA-"):  # GHSA records come from the GHSA source
                 other_ids.append(oid)
-    selected = mal_ids[:OSV_DETAIL_CAP_MAL] + other_ids[:OSV_DETAIL_CAP_OTHER]
-    skipped = len(mal_ids) + len(other_ids) - len(selected)
-    for oid in dict.fromkeys(selected):
-        if not re.match(r"^[A-Z][A-Z0-9]*-[A-Za-z0-9._-]+$", oid):
-            continue
-        try:
-            rec = fetcher.fetch(OSV_API + urllib.parse.quote(oid), expect="json", tag="osv").json()
-        except FetchError as e:
-            errors.append(f"{oid}: {e}")
+    ids = [oid for oid in dict.fromkeys(mal_ids + other_ids) if OSV_ID_RE.match(oid)]
+    selected = ids[:OSV_DETAIL_MAX]
+    skipped = len(ids) - len(selected)
+    with ThreadPoolExecutor(max_workers=OSV_DETAIL_WORKERS) as pool:
+        fetched = list(pool.map(lambda oid: _fetch_osv_detail(fetcher, oid), selected))
+    failed = 0
+    for oid, (rec, err) in zip(selected, fetched):  # keeps the CSV order, so output is deterministic
+        if err is not None:
+            failed += 1
+            errors.append(f"{oid}: {err}")
             continue
         res.items.append(_osv_item(rec, now))
     res.truncated = skipped > 0
-    res.note = f"window ids: MAL={len(mal_ids)}, other={len(other_ids)}, detail-fetched={len(selected)}, skipped={skipped}"
+    res.note = (f"window ids: MAL={len(mal_ids)}, other={len(other_ids)}, "
+                f"detail-fetched={len(selected) - failed}, failed={failed}, skipped={skipped}")
     if errors:
         res.status = "partial" if res.items else "error"
         res.error = "; ".join(errors)[:300]
