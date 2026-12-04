@@ -56,7 +56,7 @@ class DailyReleaseTest(unittest.TestCase):
         self.assertEqual(self.adv["tag"], "v2026.12.03.1")
         self.assertEqual(self.adv["feed_date"], "2026-12-03")
         self.assertTrue(notes.startswith("# security-checker v2026.12.03.1\n"))
-        self.assertIn("gh release verify v2026.12.03.1 ", notes)
+        self.assertIn("gh api repos/PermissionLabs/security-checker/releases/tags/v2026.12.03.1 ", notes)
 
     def test_bad_tag_rejected(self):
         for bad in ("v2026.12.04", "v2026.12.04.1", "v2026.12.03.0", "v2026.12.03.01", "v2026.12.03.100",

@@ -70,7 +70,7 @@ python3 -m collector release --date 2026-12-03 --tag v2026.12.03.1   # same-day 
 
 Based on GitHub's documentation as of 2026-12:
 
-1. **Immutable releases** lock release assets and their tag after publishing, and automatically create a **release attestation** covering the tag, commit SHA and assets. Check with `gh release verify <tag>` and `gh release verify-asset <tag> <file>`. ([Immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), [Verifying the integrity of a release](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/verifying-the-integrity-of-a-release))
+1. **Immutable releases** lock release assets and their tag after publishing, and record a sha256 digest for each asset. GitHub is also meant to create a separate **release attestation** (`gh release verify`), but for this repository it has not been created reliably (publishing returned HTTP 502 and no attestation appeared), so the skill does not require it. It checks the release's `immutable` flag and asset digests through the GitHub API instead. ([Immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), [Verifying the integrity of a release](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/verifying-the-integrity-of-a-release))
 2. **Artifact attestations** (`actions/attest`) are signed keyless with Sigstore. Public repos use the Sigstore public-good instance and transparency log. The receiver uses `gh attestation verify --signer-workflow` to confirm that **this repo's `release-prep.yml`** produced the file. ([Using artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify))
 3. Why not signed tags (GPG/SSH): a long-lived private key must be stored and rotated, the public key must be distributed separately, and a tag signature covers the commit, not the **release asset files**. A leaked private key would also go against this project's leak-prevention goal.
 
@@ -78,7 +78,7 @@ Limits: verification needs the GitHub CLI (`gh`); offline verification also uses
 
 ### Receiver verification order (`skills/security-checker/scripts/fetch_verify.py`)
 
-Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh release verify` → `gh release verify-asset` → `gh attestation verify --signer-workflow …/release-prep.yml` → schema plus matching `repo`/`tag`/`feed_date` → no older than 14 days. If any step fails, downloaded files are deleted and the script stops with exit code 2. On success it writes `verification.json` (with sha256), and `local_check.py` reads a feed only when its hash matches that record.
+Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh api repos/…/releases/tags/<tag>` (published, `immutable: true`, same tag; each asset's sha256 equals GitHub's recorded digest) → `gh attestation verify --signer-workflow …/release-prep.yml` → schema plus matching `repo`/`tag`/`feed_date` → no older than 14 days. If any step fails, downloaded files are deleted and the script stops with exit code 2. On success it writes `verification.json` (with sha256), and `local_check.py` reads a feed only when its hash matches that record.
 
 ### Daily flow
 
@@ -89,7 +89,7 @@ Tag format → download assets from fixed URLs → check `SHA256SUMS` → `gh re
 
 ### Same-day re-release (`vYYYY.MM.DD.N`)
 
-GitHub can fail while publishing (e.g. HTTP 5xx) after the release became immutable but before it created the release attestation; `gh release verify` then reports no attestation and the skill refuses that tag, and an immutable tag cannot be published again. `release-prep.yml` therefore picks the tag itself: `vYYYY.MM.DD`, or if that is published but does not pass `gh release verify`, the next of `.1` … `.9` (a published tag that verifies means "already released"; a leftover draft is deleted and reused). It builds with `python3 -m collector release --date D --tag <tag>`, so `advisories.json` carries that tag, and after publishing it waits for the release attestation; if none appears the job fails with "release attestation missing for <tag>; re-run the workflow to publish <tag>.N", and a re-run publishes the next suffix. `fetch_verify.py` tries the highest `.N` of a feed date first and marks the other tags of that date as superseded once one verifies; every tag still goes through all checks, and `feed_date` must equal the tag's date.
+GitHub can fail while publishing (e.g. HTTP 5xx). `release-prep.yml` therefore picks the tag itself: `vYYYY.MM.DD`, or the next of `.1` … `.9` if that tag exists but is not a published, immutable release (a published, immutable tag means "already released"; a leftover draft is deleted and reused). It builds with `python3 -m collector release --date D --tag <tag>`, so `advisories.json` carries that tag. `fetch_verify.py` tries the highest `.N` of a feed date first and marks the other tags of that date as superseded once one verifies; every tag still goes through all checks, and `feed_date` must equal the tag's date.
 
 ## Command safety
 
@@ -111,7 +111,7 @@ GitHub can fail while publishing (e.g. HTTP 5xx) after the release became immuta
 
 - `ci.yml`: unit tests, feed schema validation, leak check, gitleaks (pinned `go install`).
 - Daily collection runs on the maintainer's machine (`python3 -m collector run`), and the feed lands on `main` through a reviewed pull request. There is no scheduled collector in CI.
-- `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → choose tag → build assets → `actions/attest` → publish the release → wait for the release attestation. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
+- `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → choose tag → build assets → `actions/attest` → publish the release → confirm it is immutable. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
 - Every action is pinned to a commit SHA, and the default workflow permissions are `{}`.
 
 ## Tests

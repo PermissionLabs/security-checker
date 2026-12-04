@@ -7,9 +7,12 @@ process exits with status 2):
   2. download advisories.json, release-notes.md, SHA256SUMS from the fixed
      release URL of the fixed repository
   3. SHA256SUMS matches the downloaded files
-  4. `gh release verify <tag>`             (release is immutable, has a release attestation)
-  5. `gh release verify-asset <tag> <file>` (file is byte-identical to the release asset)
+  4. `gh api repos/<repo>/releases/tags/<tag>`: the release is published,
+     marked immutable by GitHub, and has that exact tag
+  5. every downloaded file's sha256 equals the digest GitHub records for that
+     release asset (asset digests are fixed once a release is immutable)
   6. `gh attestation verify <file> --signer-workflow <repo>/.github/workflows/release-prep.yml`
+     (keyless Sigstore signature: this repo's release workflow built the file)
   7. advisories.json passes the JSON Schema and its repo/tag/feed_date match
   8. the release is not older than --max-age-days (default 14)
 On success, writes verification.json (sha256 + checks) next to the files and
@@ -21,8 +24,12 @@ refuses advisories.json without a matching record.
 the cache yet (one GitHub API call lists the releases), each with the same
 checks as above.
 
-Same-day re-releases: if GitHub publishes vYYYY.MM.DD but never creates its
-release attestation, the release workflow publishes vYYYY.MM.DD.N instead.
+GitHub's separate "release attestation" (`gh release verify`) is not required:
+GitHub does not reliably create it for this repository, and steps 4-6 cover
+the same properties (immutability, asset identity, provenance).
+
+Same-day re-releases: if a vYYYY.MM.DD release fails to publish correctly,
+the release workflow may publish vYYYY.MM.DD.N instead.
 For each feed date the highest .N is tried first; the first tag of that date
 that passes every check is used and the others are "superseded". If no tag
 of the latest date verifies, the exit status is 2.
@@ -54,6 +61,7 @@ SIGNER_WORKFLOW = f"{REPO}/.github/workflows/release-prep.yml"
 ASSETS = ("advisories.json", "release-notes.md", "SHA256SUMS")
 TAG_RE = re.compile(r"v(\d{4})\.(\d{2})\.(\d{2})(?:\.([1-9]\d?))?")  # use with fullmatch
 UA = "security-checker-skill/0.1"
+RELEASE_JQ = "{tag_name, draft, immutable, assets: [.assets[] | {name, digest}]}"
 DEFAULT_STATE = default_state_dir()
 SCHEMA_PATH = os.path.join(os.path.dirname(HERE), "schema", "feed.schema.json")
 
@@ -66,6 +74,8 @@ def default_runner(argv):
     """Run a fixed gh argv (no shell). Returns (returncode, combined output)."""
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=120, shell=False)
+        if p.returncode == 0:
+            return 0, p.stdout
         return p.returncode, (p.stdout + p.stderr)[-2000:]
     except FileNotFoundError:
         return 127, "gh not found"
@@ -115,17 +125,20 @@ def tags_by_date(tags):
     return out
 
 
-def list_tags(downloader=None):
-    """Tags of published releases (up to 100)."""
-    import tempfile
-    dl = downloader or default_downloader
-    with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, "releases.json")
-        dl(f"https://api.github.com/repos/{REPO}/releases?per_page=100", p)
-        with open(p) as f:
-            data = json.load(f)
+def list_tags(runner=None):
+    """Tags of published releases (up to 100), via `gh api` (fixed argv)."""
+    rc, out = (runner or default_runner)(
+        ["gh", "api", f"repos/{REPO}/releases?per_page=100", "--jq", "[.[] | {tag_name, draft}]"])
+    if rc != 0:
+        raise VerificationError(f"release list lookup failed (exit {rc})")
+    try:
+        data = json.loads(out)
+    except ValueError:
+        raise VerificationError("release list lookup returned invalid JSON") from None
+    if not isinstance(data, list):
+        raise VerificationError("release list lookup returned unexpected data")
     return [r.get("tag_name", "") for r in data
-            if isinstance(r, dict) and not r.get("draft") and parse_tag(r.get("tag_name", ""))]
+            if isinstance(r, dict) and r.get("draft") is False and parse_tag(r.get("tag_name", ""))]
 
 
 def latest_date_tags(tags):
@@ -186,18 +199,30 @@ def verify_release(tag, dest_root, runner=default_runner, downloader=default_dow
             if sums.get(name) != sha256_file(os.path.join(dest, name)):
                 raise VerificationError(f"SHA256 mismatch for {name}")
         checks.append("sha256sums")
-        # 4-6. GitHub verification (fixed argv, values validated above)
+        # 4-5. release state and asset digests from the GitHub API (fixed argv)
         adv = os.path.join(dest, "advisories.json")
-        steps = [
-            ("release_immutable", ["gh", "release", "verify", tag, "-R", REPO]),
-            ("release_asset", ["gh", "release", "verify-asset", tag, adv, "-R", REPO]),
-            ("attestation", ["gh", "attestation", "verify", adv, "-R", REPO, "--signer-workflow", SIGNER_WORKFLOW]),
-        ]
-        for label, argv in steps:
-            rc, out = runner(argv)
-            if rc != 0:
-                raise VerificationError(f"{label} verification failed (exit {rc})")
-            checks.append(label)
+        rc, out = runner(["gh", "api", f"repos/{REPO}/releases/tags/{tag}", "--jq", RELEASE_JQ])
+        if rc != 0:
+            raise VerificationError(f"release lookup failed (exit {rc})")
+        try:
+            rel = json.loads(out)
+        except ValueError:
+            raise VerificationError("release lookup returned invalid JSON") from None
+        if not isinstance(rel, dict) or rel.get("tag_name") != tag or rel.get("draft") is not False:
+            raise VerificationError("release is not a published release with this tag")
+        if rel.get("immutable") is not True:
+            raise VerificationError("release_immutable verification failed (release is not immutable)")
+        checks.append("release_immutable")
+        digests = {a.get("name"): a.get("digest") for a in rel.get("assets") or [] if isinstance(a, dict)}
+        for name in ASSETS:
+            if digests.get(name) != "sha256:" + sha256_file(os.path.join(dest, name)):
+                raise VerificationError(f"release_asset verification failed for {name}")
+        checks.append("release_asset")
+        # 6. Sigstore provenance: signed by this repo's release-prep.yml
+        rc, _ = runner(["gh", "attestation", "verify", adv, "-R", REPO, "--signer-workflow", SIGNER_WORKFLOW])
+        if rc != 0:
+            raise VerificationError(f"attestation verification failed (exit {rc})")
+        checks.append("attestation")
         # 7. schema + identity
         with open(SCHEMA_PATH, encoding="utf-8") as f:
             schema = json.load(f)

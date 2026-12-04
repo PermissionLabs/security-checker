@@ -89,8 +89,8 @@ def render_notes(feed, actionable, tag) -> str:
     for s in feed["source_status"]:
         lines.append(f"| {s['source_id']} | {s['status']} | {s['items']} |")
     lines += ["", "## Verify", "", "```sh",
-              f"gh release verify {tag} -R {REPO}",
-              f"gh release verify-asset {tag} advisories.json -R {REPO}",
+              f"gh api repos/{REPO}/releases/tags/{tag} --jq '.immutable, (.assets[] | .name + \" \" + .digest)'",
+              "shasum -a 256 -c SHA256SUMS",
               f"gh attestation verify advisories.json -R {REPO} \\",
               f"  --signer-workflow {REPO}/.github/workflows/release-prep.yml",
               "```", "", "## Attribution", "", NOTICE, ""]

@@ -108,7 +108,7 @@ Releases are [immutable](https://docs.github.com/en/code-security/supply-chain-s
 ## Security model
 
 - **Suggests, never applies.** Fix commands come from fixed templates and validated package names. Text in the feed is never run.
-- **Verify, or stop.** Checksums, the release attestation and the signing workflow must all match before the skill reads anything.
+- **Verify, or stop.** Checksums, GitHub's immutable flag and asset digests, and the Sigstore signature from `release-prep.yml` must all match before the skill reads anything.
 - **Local only.** No telemetry. Reports and history stay in your state folder.
 - **Zero dependencies.** The collector and the skill use only the Python standard library.
 

@@ -43,8 +43,25 @@ def downloader_for(files):
     return dl
 
 
-def ok_runner(argv):
-    return 0, "ok"
+def release_json(files, tag=TAG, immutable=True, draft=False, digests=None):
+    assets = [{"name": k, "digest": "sha256:" + hashlib.sha256(v).hexdigest()} for k, v in files.items()]
+    if digests:
+        for a in assets:
+            if a["name"] in digests:
+                a["digest"] = digests[a["name"]]
+    return json.dumps({"tag_name": tag, "draft": draft, "immutable": immutable, "assets": assets})
+
+
+def runner_for(files, tag=TAG, calls=None, attest_rc=0, api_rc=0, **rel):
+    def run(argv):
+        if calls is not None:
+            calls.append(argv)
+        if argv[:2] == ["gh", "api"]:
+            return api_rc, release_json(files, tag=tag, **rel) if api_rc == 0 else "error"
+        if argv[:3] == ["gh", "attestation", "verify"]:
+            return attest_rc, ""
+        return 99, "unexpected command"
+    return run
 
 
 class VerifyTests(unittest.TestCase):
@@ -55,16 +72,20 @@ class VerifyTests(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def run_verify(self, files, runner=ok_runner, tag=TAG, today=date(2026, 12, 3)):
+    def run_verify(self, files, runner=None, tag=TAG, today=date(2026, 12, 3)):
+        runner = runner or runner_for(files, tag=tag)
         return verify_release(tag, self.dest, runner=runner, downloader=downloader_for(files), today=today)
 
     def test_success_writes_record(self):
         calls = []
-        dest, rec = self.run_verify(make_assets(), runner=lambda a: calls.append(a) or (0, ""))
+        files = make_assets()
+        dest, rec = self.run_verify(files, runner=runner_for(files, calls=calls))
         self.assertEqual(rec["checks"], ["sha256sums", "release_immutable", "release_asset", "attestation", "schema"])
         self.assertTrue(os.path.exists(os.path.join(dest, "verification.json")))
-        self.assertIn("--signer-workflow", calls[2])
-        self.assertIn("PermissionLabs/security-checker/.github/workflows/release-prep.yml", calls[2])
+        self.assertEqual(calls[0][:3], ["gh", "api", "repos/PermissionLabs/security-checker/releases/tags/" + TAG])
+        self.assertIn("--signer-workflow", calls[1])
+        self.assertIn("PermissionLabs/security-checker/.github/workflows/release-prep.yml", calls[1])
+        self.assertEqual(len(calls), 2)
 
     def _assert_stops(self, **kw):
         with self.assertRaises(VerificationError):
@@ -72,13 +93,36 @@ class VerifyTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.dest, TAG)), "files must be removed on failure")
 
     def test_attestation_failure_stops(self):
-        self._assert_stops(runner=lambda a: (1, "no attestation") if a[1] == "attestation" else (0, ""))
+        self._assert_stops(runner=runner_for(make_assets(), attest_rc=1))
 
     def test_release_not_immutable_stops(self):
-        self._assert_stops(runner=lambda a: (1, "not immutable") if a[:3] == ["gh", "release", "verify"] else (0, ""))
+        self._assert_stops(runner=runner_for(make_assets(), immutable=False))
+
+    def test_release_immutable_missing_stops(self):
+        self._assert_stops(runner=lambda a: (0, json.dumps({"tag_name": TAG, "draft": False, "assets": []}))
+                           if a[1] == "api" else (0, ""))
+
+    def test_draft_release_stops(self):
+        self._assert_stops(runner=runner_for(make_assets(), draft=True))
+
+    def test_release_lookup_wrong_tag_stops(self):
+        self._assert_stops(runner=runner_for(make_assets(), tag="v2026.12.03.1"))
+
+    def test_release_lookup_failure_stops(self):
+        self._assert_stops(runner=runner_for(make_assets(), api_rc=1))
+
+    def test_release_lookup_bad_json_stops(self):
+        self._assert_stops(runner=lambda a: (0, "not json") if a[1] == "api" else (0, ""))
 
     def test_asset_mismatch_stops(self):
-        self._assert_stops(runner=lambda a: (1, "mismatch") if a[2] == "verify-asset" else (0, ""))
+        for name in ("advisories.json", "release-notes.md", "SHA256SUMS"):
+            self._assert_stops(runner=runner_for(make_assets(), digests={name: "sha256:" + "0" * 64}))
+
+    def test_asset_missing_from_release_stops(self):
+        files = make_assets()
+        rel = json.loads(release_json(files))
+        rel["assets"] = [a for a in rel["assets"] if a["name"] != "release-notes.md"]
+        self._assert_stops(runner=lambda a: (0, json.dumps(rel)) if a[1] == "api" else (0, ""))
 
     def test_gh_missing_stops(self):
         self._assert_stops(runner=lambda a: (127, "gh not found"))
@@ -153,12 +197,17 @@ class ReReleaseTests(unittest.TestCase):
             fetch_verify.latest_date_tags(["junk"])
 
     def test_list_tags_ignores_drafts(self):
-        data = [{"tag_name": "v2026.12.03.1", "draft": True}, {"tag_name": "v2026.12.03"}, {"tag_name": "x"}]
+        data = [{"tag_name": "v2026.12.03.1", "draft": True}, {"tag_name": "v2026.12.03", "draft": False},
+                {"tag_name": "x", "draft": False}]
+        calls = []
+        runner = lambda a: calls.append(a) or (0, json.dumps(data))
+        self.assertEqual(fetch_verify.list_tags(runner), ["v2026.12.03"])
+        self.assertEqual(calls[0][:3], ["gh", "api", "repos/PermissionLabs/security-checker/releases?per_page=100"])
 
-        def dl(url, path):
-            with open(path, "w") as f:
-                json.dump(data, f)
-        self.assertEqual(fetch_verify.list_tags(dl), ["v2026.12.03"])
+    def test_list_tags_failure_stops(self):
+        for runner in (lambda a: (1, "err"), lambda a: (0, "not json"), lambda a: (0, "{}")):
+            with self.assertRaises(VerificationError):
+                fetch_verify.list_tags(runner)
 
     def test_backfill_groups_by_date(self):
         tags = ["v2026.12.01", "v2026.12.01.1", "v2026.12.02", "v2026.12.03", "v2026.12.03.1"]
@@ -167,7 +216,7 @@ class ReReleaseTests(unittest.TestCase):
 
     def _verify(self, tag, feed_date="2026-12-03", doc_tag=None):
         files = make_assets(tag=doc_tag or tag, feed_date=feed_date)
-        return verify_release(tag, self.dest, runner=ok_runner, downloader=downloader_for(files),
+        return verify_release(tag, self.dest, runner=runner_for(files, tag=tag), downloader=downloader_for(files),
                               today=date(2026, 12, 3))
 
     def test_n_tag_verifies_with_matching_date(self):
