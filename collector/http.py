@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -58,15 +59,19 @@ class Fetcher:
     reuse_cache: bool = False  # dev: answer from cache/raw/<date>/ when present (no request)
     _last: dict = field(default_factory=dict)
     request_count: dict = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def _wait(self, host):
+        # Thread-safe: each caller reserves the next free slot for the host,
+        # so a thread pool still keeps the per-host minimum interval.
         interval = HOST_INTERVAL.get(host, DEFAULT_INTERVAL)
-        last = self._last.get(host)
-        if last is not None:
-            delta = time.monotonic() - last
-            if delta < interval:
-                time.sleep(interval - delta)
-        self._last[host] = time.monotonic()
+        with self._lock:
+            now = time.monotonic()
+            last = self._last.get(host)
+            slot = now if last is None else max(now, last + interval)
+            self._last[host] = slot
+        if slot > now:
+            time.sleep(slot - now)
 
     def _cache_path(self, url, method, data):
         if not self.cache_dir:
@@ -91,7 +96,8 @@ class Fetcher:
             with open(cp, "rb") as f:
                 return Response(url, meta.get("status", 200), meta.get("headers", {}), f.read())
         self._wait(host)
-        self.request_count[key] = self.request_count.get(key, 0) + 1
+        with self._lock:
+            self.request_count[key] = self.request_count.get(key, 0) + 1
         hdrs = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
         if host == "api.github.com":
             hdrs["Accept"] = "application/vnd.github+json"

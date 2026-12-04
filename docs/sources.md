@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | ghsa | `https://api.github.com/advisories?type=reviewed\|malware&sort=updated` | primary | CC-BY-4.0 | full | ≤3 pages per type, 1 req/s; unauthenticated locally (60/h/IP), workflow token in CI |
 | ghsa_repo | `https://api.github.com/repos/{anthropics/claude-code,openai/codex}/security-advisories` | primary | CC-BY-4.0 | full | 1 request per repo |
-| osv | `https://osv-vulnerabilities.storage.googleapis.com/{eco}/modified_id.csv` (Range 128 KiB) + `https://api.osv.dev/v1/vulns/{id}` | secondary | per record (MAL Apache-2.0, RUSTSEC CC0, GO/PYSEC CC-BY-4.0) | facts / full by prefix | ≤60 MAL + ≤20 other detail fetches per run, 4 req/s |
+| osv | `https://osv-vulnerabilities.storage.googleapis.com/{eco}/modified_id.csv` (Range 128 KiB) + `https://api.osv.dev/v1/vulns/{id}` | secondary | per record (MAL Apache-2.0, RUSTSEC CC0, GO/PYSEC CC-BY-4.0) | facts / full by prefix | every ID in the window (≤2000 detail fetches per run, ≤8 threads, one retry), 4 req/s |
 | cisa_kev | `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json` | primary | CC0-1.0 | full | 1 request |
 | epss | `https://api.first.org/data/v1/epss?cve=…` | primary | EPSS (attribution) | facts | 50 CVEs per request |
 | cvelist | `https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/delta.json`, `https://cveawg.mitre.org/api/cve/{id}` | primary | CVE Terms of Use | facts | ≤25 records per run |
