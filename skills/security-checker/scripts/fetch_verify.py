@@ -70,10 +70,33 @@ class VerificationError(Exception):
     pass
 
 
+# gh keeps the Sigstore trust root in its cache folder (~/.cache/gh by default).
+# Agent sandboxes (e.g. Codex) often cannot write there, which makes
+# `gh attestation verify` fail with "no valid Sigstore verifiers". main() points
+# gh's cache at <state>/gh-cache, which the skill must be able to write anyway.
+GH_CACHE_DIR = None
+
+
+def gh_env():
+    env = dict(os.environ)
+    if GH_CACHE_DIR:
+        env["XDG_CACHE_HOME"] = GH_CACHE_DIR
+    return env
+
+
+def error_hint(out):
+    """Last non-empty line of gh output, printable characters only, for error messages."""
+    lines = [ln.strip() for ln in (out or "").splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    hint = "".join(ch for ch in lines[-1] if ch.isprintable())[:200]
+    return f": {hint}" if hint else ""
+
+
 def default_runner(argv):
     """Run a fixed gh argv (no shell). Returns (returncode, combined output)."""
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=120, shell=False)
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=120, shell=False, env=gh_env())
         if p.returncode == 0:
             return 0, p.stdout
         return p.returncode, (p.stdout + p.stderr)[-2000:]
@@ -130,7 +153,7 @@ def list_tags(runner=None):
     rc, out = (runner or default_runner)(
         ["gh", "api", f"repos/{REPO}/releases?per_page=100", "--jq", "[.[] | {tag_name, draft}]"])
     if rc != 0:
-        raise VerificationError(f"release list lookup failed (exit {rc})")
+        raise VerificationError(f"release list lookup failed (exit {rc}){error_hint(out)}")
     try:
         data = json.loads(out)
     except ValueError:
@@ -203,7 +226,7 @@ def verify_release(tag, dest_root, runner=default_runner, downloader=default_dow
         adv = os.path.join(dest, "advisories.json")
         rc, out = runner(["gh", "api", f"repos/{REPO}/releases/tags/{tag}", "--jq", RELEASE_JQ])
         if rc != 0:
-            raise VerificationError(f"release lookup failed (exit {rc})")
+            raise VerificationError(f"release lookup failed (exit {rc}){error_hint(out)}")
         try:
             rel = json.loads(out)
         except ValueError:
@@ -219,9 +242,9 @@ def verify_release(tag, dest_root, runner=default_runner, downloader=default_dow
                 raise VerificationError(f"release_asset verification failed for {name}")
         checks.append("release_asset")
         # 6. Sigstore provenance: signed by this repo's release-prep.yml
-        rc, _ = runner(["gh", "attestation", "verify", adv, "-R", REPO, "--signer-workflow", SIGNER_WORKFLOW])
+        rc, out = runner(["gh", "attestation", "verify", adv, "-R", REPO, "--signer-workflow", SIGNER_WORKFLOW])
         if rc != 0:
-            raise VerificationError(f"attestation verification failed (exit {rc})")
+            raise VerificationError(f"attestation verification failed (exit {rc}){error_hint(out)}")
         checks.append("attestation")
         # 7. schema + identity
         with open(SCHEMA_PATH, encoding="utf-8") as f:
@@ -275,6 +298,12 @@ def main(argv=None):
                    help="also verify and cache every release of the last N days missing from the cache")
     a = p.parse_args(argv)
     state = os.path.expanduser(a.state_dir)
+    global GH_CACHE_DIR
+    GH_CACHE_DIR = os.path.join(state, "gh-cache")
+    try:
+        os.makedirs(GH_CACHE_DIR, mode=0o700, exist_ok=True)
+    except OSError:
+        GH_CACHE_DIR = None  # fall back to gh's default cache
     dest_root = os.path.expanduser(a.dest or os.path.join(state, "releases"))
     today = datetime.now(timezone.utc).date()
     tags = None
