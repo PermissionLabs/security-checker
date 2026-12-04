@@ -58,7 +58,7 @@ python3 -m collector release --date 2026-12-03 --tag v2026.12.03.1   # same-day 
 
 - Every request has a 20 s timeout, a per-host minimum interval, a response size limit, https only, and a content-type check.
 - User-Agent: `security-checker-feed/0.1 (+https://github.com/PermissionLabs/security-checker)`.
-- OSV detail lookups are capped at 80 per run (60 malicious, 20 other). Overflow is recorded as `truncated` in `source_status`.
+- OSV details are fetched for every ID in the window (malicious first), with up to 8 worker threads that still respect the per-host interval, and one retry on a 5xx or timeout. A hard bound of 2000 per run applies; overflow is recorded as `truncated`, and failed lookups make the status `partial` with counts in the note.
 - Failure and zero results are kept apart: `status` is `ok`/`empty`/`partial`/`error`/`skipped`.
 - NVD is auxiliary and off by default (`--with-nvd`).
 - In CI, `--use-github-token` uses the workflow token to avoid the unauthenticated GHSA limit (60/h/IP). Locally the default is unauthenticated.
