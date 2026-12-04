@@ -114,6 +114,25 @@ class VerifyTests(unittest.TestCase):
     def test_release_lookup_bad_json_stops(self):
         self._assert_stops(runner=lambda a: (0, "not json") if a[1] == "api" else (0, ""))
 
+    def test_error_includes_gh_message(self):
+        files = make_assets()
+        run = runner_for(files)
+        msg = "Error creating Sigstore verifier: no valid Sigstore verifiers could be initialized"
+        with self.assertRaises(VerificationError) as cm:
+            self.run_verify(files, runner=lambda a: (1, "noise\n" + msg + "\x1b\n") if a[1] == "attestation" else run(a))
+        self.assertIn("no valid Sigstore verifiers", str(cm.exception))
+        self.assertNotIn("\x1b", str(cm.exception))
+
+    def test_gh_cache_env(self):
+        old = fetch_verify.GH_CACHE_DIR
+        try:
+            fetch_verify.GH_CACHE_DIR = "/state/gh-cache"
+            self.assertEqual(fetch_verify.gh_env()["XDG_CACHE_HOME"], "/state/gh-cache")
+            fetch_verify.GH_CACHE_DIR = None
+            self.assertEqual(fetch_verify.gh_env().get("XDG_CACHE_HOME"), os.environ.get("XDG_CACHE_HOME"))
+        finally:
+            fetch_verify.GH_CACHE_DIR = old
+
     def test_asset_mismatch_stops(self):
         for name in ("advisories.json", "release-notes.md", "SHA256SUMS"):
             self._assert_stops(runner=runner_for(make_assets(), digests={name: "sha256:" + "0" * 64}))

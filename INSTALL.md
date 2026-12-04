@@ -25,6 +25,7 @@ You are installing the `security-checker` skill for the user. Follow these steps
    python3 <skill-dir>/scripts/fetch_verify.py --backfill-days 90
    ```
    If it exits non-zero, stop and show the user the error. Do not retry without verification.
+   If your tool runs commands in a sandbox, this step needs network access (GitHub and Sigstore) and write access to the skill's state folder (`python3 <skill-dir>/scripts/setup.py --list` prints it). Ask the user to allow that instead of skipping verification.
 
 5. **Set up the project list** (skip if `python3 <skill-dir>/scripts/setup.py --list` already shows one). Run `python3 <skill-dir>/scripts/setup.py --discover`, show the user its numbered list, and ask which projects to check every time (Claude Code may use its question UI; Codex and Antigravity ask with the numbered list in chat). Save the chosen ones with `setup.py --add <path>` (one `--add` per folder). Never edit `config.json` by hand. If the user picks none, the check covers the machine only.
 
