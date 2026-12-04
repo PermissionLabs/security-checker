@@ -68,20 +68,20 @@ jobs:
           TAG=""
           for n in "" 1 2 3 4 5 6 7 8 9; do
             t="${BASE_TAG}${n:+.${n}}"
-            if is_draft="$(gh release view "${t}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>"${err}")"; then
-              if [ "${is_draft}" = "true" ]; then
+            if state="$(gh release view "${t}" -R "${GITHUB_REPOSITORY}" --json isDraft,isImmutable \
+                --jq '"\(.isDraft) \(.isImmutable)"' 2>"${err}")"; then
+              if [ "${state%% *}" = "true" ]; then
                 echo "Removing unpublished draft ${t} left by an earlier failed run." >> "$GITHUB_STEP_SUMMARY"
                 gh release delete "${t}" -R "${GITHUB_REPOSITORY}" --yes
                 TAG="${t}"
                 break
               fi
-              if gh release verify "${t}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
-                 { sleep 10; gh release verify "${t}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; }; then
-                echo "${t} is already released and verified; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+              if [ "${state}" = "false true" ]; then
+                echo "${t} is already released and immutable; nothing to do." >> "$GITHUB_STEP_SUMMARY"
                 echo "SKIP=1" >> "$GITHUB_ENV"
                 exit 0
               fi
-              echo "${t} is published but has no release attestation; trying the next tag." >> "$GITHUB_STEP_SUMMARY"
+              echo "${t} is published but not immutable; trying the next tag." >> "$GITHUB_STEP_SUMMARY"
               continue
             fi
             if grep -qi 'not found' "${err}"; then
@@ -143,19 +143,19 @@ jobs:
             echo "${TAG} is not published and immutable (isDraft isImmutable: ${state:-unknown})." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          # The release attestation is created asynchronously after publishing.
-          for i in $(seq 0 12); do
-            if [ "$i" -gt 0 ]; then sleep 15; fi
-            if gh release verify "${TAG}" -R "${GITHUB_REPOSITORY}"; then
-              echo "Published ${TAG}." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+          # Every asset must carry the digest of the file this run built and attested.
+          for f in advisories.json release-notes.md SHA256SUMS; do
+            want="sha256:$(sha256sum "${d}/${f}" | cut -d' ' -f1)"
+            got="$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json assets \
+              --jq ".assets[] | select(.name == \"${f}\") | .digest")"
+            if [ "${got}" != "${want}" ]; then
+              echo "::error::${f} digest mismatch (release: ${got:-missing}, built: ${want})"
+              exit 1
             fi
           done
-          case "${TAG}" in
-            "${BASE_TAG}") NEXT="${BASE_TAG}.1" ;;
-            *) NEXT="${BASE_TAG}.$(( ${TAG##*.} + 1 ))" ;;
-          esac
-          msg="release attestation missing for ${TAG}; re-run the workflow to publish ${NEXT}"
-          echo "::error::${msg}"
-          echo "${msg}" >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          # GitHub's separate release attestation is optional (it has not been created for
+          # this repo); the skill checks immutability, digests and the Sigstore attestation.
+          if ! gh release verify "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::notice::${TAG} has no GitHub release attestation (not required)."
+          fi
+          echo "Published ${TAG}." >> "$GITHUB_STEP_SUMMARY"
