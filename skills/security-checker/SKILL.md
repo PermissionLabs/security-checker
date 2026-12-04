@@ -121,5 +121,6 @@ While it runs, standard error shows `[online-osv] on …` and the number of pack
 
 - Categories: `malicious-package`, `dependency-vuln`, `crypto-library` (list: `data/crypto_packages.json`), `runtime-eol`, `runtime-outdated`, `os-browser`, `config` (GitHub Actions not pinned to a SHA).
 - Priorities: `urgent` = CISA KEV, malicious package, or active exploitation; `high` = CVSS 9.0+, EPSS 0.1+, vendor security update, runtime EOL, or missing OS/browser update; `normal` = other vulnerabilities, or the latest patch of the same line not applied; `low` = configuration advice.
+- CISA KEV items are also matched against the machine's OS, browsers, runtimes and crypto libraries through a fixed, case-insensitive vendor/product table (`KEV_PRODUCTS` in `checklib/evaluate.py`). A finding (priority `urgent`, KEV shown) appears only when a fixed version is known and the installed version is below it; with no fixed version the component is listed under "Not checked".
 - A finding ID (`SC-…`) is a hash of scope + project + ecosystem + package + advisory, so it stays the same when versions change. For the same input, report.json and report.md are byte-identical except for the generated time in the header.
 - `--unverified-dev-input` is for developing and testing this repo only. Never use it for a user's check.

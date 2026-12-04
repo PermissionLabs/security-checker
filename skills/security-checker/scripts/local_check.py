@@ -39,7 +39,8 @@ from checklib import config as configlib  # noqa: E402
 from checklib import feedcache, history, lockfiles, machine, osv_online  # noqa: E402
 from checklib import report as reportlib  # noqa: E402
 from checklib.evaluate import (RUNTIME_PRODUCTS, Acc, evaluate_config, evaluate_runtimes, finalize,  # noqa: E402
-                               load_crypto, match_packages, match_vendor, template_consistent)
+                               load_crypto, match_kev_products, match_packages, match_vendor,
+                               template_consistent)
 from checklib.history import inv_key  # noqa: E402
 from checklib.jsonschema_lite import validate  # noqa: E402
 from checklib.machine import run_inventory  # noqa: E402,F401  (re-exported for tests)
@@ -251,6 +252,8 @@ def check(docs, *, machine_scope=True, projects=(), today=None, now=None, prev_s
     match_packages(eval_items, pkg_sets, acc, load_crypto())
     vendor_matched = match_vendor(eval_items, [r for s, _, r in rt_records if s == "machine"], acc) \
         if machine_scope else set()
+    if machine_scope:
+        match_kev_products(eval_items, [r for s, _, r in rt_records if s == "machine"], acc, unchecked)
     evaluate_runtimes(rt_records, runtimes, reference, today, acc, unchecked, vendor_matched)
     evaluate_config(action_sets, acc)
     if runtimes is None:
