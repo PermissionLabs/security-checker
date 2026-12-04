@@ -43,6 +43,31 @@ RUNTIME_PRODUCTS = {
 NO_DATA = {"libressl": "crypto", "openssh": "crypto", "edge": "browser", "brave": "browser", "cargo": "runtime"}
 VENDOR_ECO = {"Chrome": "chrome", "macOS": "macos", "Node.js": "node"}
 
+# CISA KEV (vendorProject, product) -> machine component (runtime name from
+# machine.py). Compared case-insensitively against the "<vendor> <product>"
+# string the collector stores in affected[].product. Explicit pairs only: a
+# broad product such as "Apple Multiple Products" is never matched.
+KEV_PRODUCTS = {
+    ("apple", "macos"): "macos",
+    ("apple", "safari"): "safari",
+    ("google", "chrome"): "chrome",
+    ("google", "chromium"): "chrome",
+    ("google", "chromium v8"): "chrome",
+    ("google", "chromium mojo"): "chrome",
+    ("mozilla", "firefox"): "firefox",
+    ("microsoft", "edge"): "edge",
+    ("openssl", "openssl"): "openssl",
+    ("openbsd", "openssh"): "openssh",
+    ("git", "git"): "git",
+    ("nodejs", "node.js"): "node",
+    ("python software foundation", "python"): "python",
+    ("oracle", "java se"): "java",
+    ("ruby", "ruby"): "ruby",
+    ("php", "php"): "php",
+    ("golang", "go"): "go",
+}
+KEV_COMPONENT_ECO = {"safari": "browser", "edge": "browser", "openssh": "crypto"}
+
 
 def norm_name(eco, name):
     eco = (eco or "").lower()
@@ -276,6 +301,57 @@ def match_vendor(items, machine_runtimes, acc):
                         ids=ids, links=m["links"], ctx={"kind": "vendor", "runtime": name})
                 matched.add(name)
     return matched
+
+
+def _kev_key(product):
+    return " ".join(str(product).lower().split())
+
+
+KEV_INDEX = {_kev_key(f"{v} {p}"): c for (v, p), c in KEV_PRODUCTS.items()}
+
+
+def match_kev_products(items, machine_runtimes, acc, unchecked):
+    """CISA KEV items against machine components (OS, browsers, runtimes, crypto
+    libraries). Conservative: a finding only when the KEV product maps to an
+    installed component, a fixed version is known, and the installed version
+    is below it. With no fixed version, the component is listed as not checked."""
+    by_name = {}
+    for r in machine_runtimes:
+        by_name.setdefault(r["runtime"], []).append(r)
+    for item in sorted(items, key=lambda i: i["id"]):
+        if not (item.get("kev") or {}).get("listed"):
+            continue
+        for aff in item.get("affected", []):
+            if (aff.get("ecosystem") or "").lower() != "other":
+                continue
+            name = KEV_INDEX.get(_kev_key(aff.get("product", "")))
+            if not name:
+                continue
+            for r in by_name.get(name, []):
+                local = r["version"]
+                if not any(rg.get("fixed") for rg in aff.get("ranges") or []):
+                    unchecked.append({"scope": "machine", "project": None, "what": f"{name} {local}",
+                                      "reason": f"listed in CISA KEV ({item['id']}) but no fixed version is known, "
+                                                "so it was not compared"})
+                    continue
+                fixed = _fixed_for(None, local, aff)
+                try:
+                    if not fixed or compare(None, local, fixed) >= 0:
+                        continue
+                except VersionError:
+                    continue
+                m = _item_meta(item)
+                eco = KEV_COMPONENT_ECO.get(name) or RUNTIME_PRODUCTS[name][1]
+                cat = "os-browser" if eco in ("os", "browser") else "crypto-library" if eco == "crypto" \
+                    else "runtime-outdated"
+                ids = [item["id"]] + list(item.get("aliases", []))
+                adv = canonical_key(ids, acc.prev_keys)
+                for i in ids:
+                    acc.advisory_keys[i] = adv
+                acc.add(scope="machine", project=None, category=cat, ecosystem=eco, package=name, advisory=adv,
+                        version=local, location=r["location"], priority="urgent", title=m["title"], fixed=fixed,
+                        severity=m["severity"], kev=True, epss=m["epss"], ids=ids, links=m["links"],
+                        ctx={"kind": "kev", "runtime": name})
 
 
 # --------------------------------------------------------------------------
