@@ -153,6 +153,8 @@ def list_tags(runner=None):
     rc, out = (runner or default_runner)(
         ["gh", "api", f"repos/{REPO}/releases?per_page=100", "--jq", "[.[] | {tag_name, draft}]"])
     if rc != 0:
+        if rc == 4:  # gh: not logged in
+            raise VerificationError("gh is not logged in; run `gh auth login` (any GitHub account) and try again")
         raise VerificationError(f"release list lookup failed (exit {rc}){error_hint(out)}")
     try:
         data = json.loads(out)

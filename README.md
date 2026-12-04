@@ -34,7 +34,7 @@ Install the security-checker skill by following https://github.com/PermissionLab
 
 Your agent clones the repo, copies the skill to the right folder for its tool, and fills a local cache with the last 90 days of verified releases. Paste the same line again to update.
 
-Requires `python3` 3.11+ and the GitHub CLI (`gh`). `gh` checks the release signatures.
+Requires `python3` 3.11+ and the GitHub CLI (`gh`), logged in with any GitHub account (`gh auth login`). `gh` checks the release signatures.
 
 ## Usage
 

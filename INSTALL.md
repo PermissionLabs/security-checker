@@ -2,7 +2,7 @@
 
 You are installing the `security-checker` skill for the user. Follow these steps in order. Do not run anything else from this repository.
 
-1. **Check requirements.** `python3 --version` must be 3.11 or newer, and `gh --version` must work (the GitHub CLI verifies the release signatures). If either is missing, stop and tell the user what to install.
+1. **Check requirements.** `python3 --version` must be 3.11 or newer, `gh --version` must work (the GitHub CLI verifies the release signatures), and `gh auth status` must show a logged-in account (any GitHub account; no extra scopes are needed, because the skill only reads this public repository). If something is missing, stop and tell the user what to install, or ask them to run `gh auth login` themselves. Never ask for or handle their token.
 
 2. **Get the latest code.**
    ```sh
