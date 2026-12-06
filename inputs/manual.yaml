@@ -7,4 +7,7 @@
 #   - url: https://x.com/example/status/1234567890
 #     ids: [CVE-2026-0001]
 #     added: 2026-12-03
-entries: []
+entries:
+  - url: https://x.com/cvedotnow/status/2129390971284505048
+    ids: [CVE-2026-145650]
+    added: 2026-12-07
