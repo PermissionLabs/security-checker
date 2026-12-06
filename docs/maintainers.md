@@ -56,6 +56,7 @@ python3 -m collector release --date 2026-12-03   # builds dist/vYYYY.MM.DD/; exi
 python3 -m collector release --date 2026-12-03 --tag v2026.12.03.1   # same-day re-release tag (see below)
 ```
 
+- The window is 36 hours, but when the latest earlier feed's window ended before that, the window starts there instead, so a skipped day leaves no gap. It never reaches back more than 7 days. Items already in earlier feeds keep their history.
 - Every request has a 20 s timeout, a per-host minimum interval, a response size limit, https only, and a content-type check.
 - User-Agent: `security-checker-feed/0.1 (+https://github.com/PermissionLabs/security-checker)`.
 - OSV details are fetched for every ID in the window (malicious first), with up to 8 worker threads that still respect the per-host interval, and one retry on a 5xx or timeout. A hard bound of 2000 per run applies; overflow is recorded as `truncated`, and failed lookups make the status `partial` with counts in the note.

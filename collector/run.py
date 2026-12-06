@@ -26,6 +26,7 @@ PRIORITY_ORDER = {"urgent": 0, "high": 1, "normal": 2}
 ALL_SOURCES = ["ghsa", "ghsa_repo", "osv", "cisa_kev", "chrome", "apple_gdmf", "nodejs", "endoflife_date", "cvelist",
                "nvd", "epss", "geeknews", "hn_algolia", "kisa_boho", "blogs", "manual_inputs"]
 SCHEMA_VERSION = "1.1"
+MAX_CATCHUP_DAYS = 7
 
 
 def load_schema():
@@ -49,6 +50,26 @@ def _previous_index(feed_dir, feed_date: date, days=7):
             for k in [it["id"]] + it.get("aliases", []):
                 idx[k] = rec
     return idx
+
+
+def _window_start(feed_dir, feed_date: date, end: datetime, window_hours: int) -> datetime:
+    """Start the window where the latest earlier feed's window ended, when that is
+    earlier than the default, so a skipped day leaves no gap. Never reach back more
+    than MAX_CATCHUP_DAYS."""
+    start = end - timedelta(hours=window_hours)
+    for d in range(1, MAX_CATCHUP_DAYS + 1):
+        p = os.path.join(feed_dir, f"{(feed_date - timedelta(days=d)).isoformat()}.json")
+        if not os.path.exists(p):
+            continue
+        try:
+            with open(p, encoding="utf-8") as f:
+                prev_end = datetime.fromisoformat(json.load(f)["window"]["end"].replace("Z", "+00:00"))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if prev_end < start:
+            start = max(prev_end, end - timedelta(days=MAX_CATCHUP_DAYS))
+        break
+    return start
 
 
 def _apply_history(items, prev_idx):
@@ -102,7 +123,7 @@ def collect(feed_date: date, *, feed_dir, cache_dir, window_hours=36, sources=No
             github_token=None, manual_path=None, now=None, reuse_cache=False) -> dict:
     now = now or utcnow()
     end = min(now, datetime.combine(feed_date + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc))
-    start = end - timedelta(hours=window_hours)
+    start = _window_start(feed_dir, feed_date, end, window_hours)
     want = set(sources or ALL_SOURCES)
     fetcher = Fetcher(cache_dir=os.path.join(cache_dir, "raw", feed_date.isoformat()) if cache_dir else None,
                       github_token=github_token, reuse_cache=reuse_cache)
