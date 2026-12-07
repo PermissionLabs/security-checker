@@ -1,12 +1,17 @@
 # Discovering items on X (Twitter)
 
 The collector does not scrape X: the API is costly, the terms are restrictive, and mirrors break often.
-Instead, before each daily collection, the maintainer's agent (one that can read X, for example Codex) searches X by topic, verifies each claim against a primary source, and adds only IDs and links to `inputs/manual.yaml`.
+Instead, each daily collection has two steps:
+
+1. **Read.** An agent with browser access reads the maintainer's own X home timeline in the maintainer's logged-in browser, read-only (no likes, reposts, follows or other clicks), up to 50 posts. It keeps security posts from the last 48 hours and records only the post URL, any CVE, GHSA or OSV IDs, the product names and a one-line topic in its own words. The result goes to a local file outside this repo.
+2. **Confirm.** The collection agent reads that file, confirms each ID in a primary source (vendor advisory, GHSA, CVE record, OSV entry), or finds the ID from the topic when the post had none, and adds only `url`, `ids` and `added` to `inputs/manual.yaml`. Posts with no confirmed ID are dropped.
+
 The collector then adds a link to the feed only after it confirms every ID in a primary source (CVE Services, GHSA, OSV).
+Post text, opinions and images are never copied into this repo.
 
-There is no fixed account list. The agent searches by topic and judges sources itself.
+There is no fixed account list. When the timeline read is not available, the agent can search X by topic instead with the prompt below.
 
-## Agent prompt (once a day, before `python3 -m collector run`)
+## Topic search prompt (fallback, before `python3 -m collector run`)
 
 ```text
 Search X for posts from the last 24 hours about:

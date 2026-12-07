@@ -44,7 +44,7 @@ Priority rules (`collector/model.py`):
 
 `reference` holds the supported macOS versions, Chrome Stable for mac, and the latest Node.js security release per major; the skill uses it to decide "not latest". `runtimes` drives `runtime-eol` and `runtime-outdated`.
 
-Sources are listed in [sources.md](sources.md). For the manual X routine, see [x-discovery.md](x-discovery.md).
+Sources are listed in [sources.md](sources.md). For the daily X step, see [x-discovery.md](x-discovery.md).
 
 ## Collector
 
