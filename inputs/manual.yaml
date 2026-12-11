@@ -11,3 +11,6 @@ entries:
   - url: https://x.com/cvedotnow/status/2129390971284505048
     ids: [CVE-2026-145650]
     added: 2026-12-07
+  - url: https://x.com/uriklarman/status/2131170321650585909
+    ids: [CVE-2026-142748]
+    added: 2026-12-11
