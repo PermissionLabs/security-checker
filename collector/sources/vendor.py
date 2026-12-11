@@ -12,7 +12,11 @@ from ..model import extract_ids, https_url, iso, make_affected, new_item, parse_
 from . import SourceResult
 
 CHROME_ATOM = "https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates"
-CHROME_VH = "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions?pageSize=5"
+# Releases being served now, newest version first. The plain versions list also
+# has builds that only a small share of users can get.
+CHROME_VH = ("https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases"
+             "?filter=endtime=none&order_by=version%20desc&page_size=100")
+CHROME_MIN_SHARE = 0.5
 GDMF = "https://gdmf.apple.com/v2/pmv"
 APPLE_SECURITY_PAGE = "https://support.apple.com/en-us/100100"
 NODE_DIST = "https://nodejs.org/dist/index.json"
@@ -34,13 +38,37 @@ def _expand_chrome_versions(text):
     return out
 
 
+def chrome_available_stable(releases):
+    """Newest version that at least half of a fraction group is offered (that
+    version or a newer one), or None. Chrome serves a version to several groups
+    with separate fractions, so shares are added up per group: an early rollout
+    (e.g. 0.005) is not yet "latest", because most users cannot install it."""
+    by_group = {}
+    for r in releases:
+        ver, share = r.get("version") or "", r.get("fraction")
+        if (r.get("serving") or {}).get("endTime") or not re.match(r"^\d+(\.\d+){3}$", ver):
+            continue
+        if isinstance(share, bool) or not isinstance(share, (int, float)) or share <= 0:
+            continue
+        shares = by_group.setdefault(r.get("fractionGroup"), {})
+        shares[ver] = shares.get(ver, 0) + share
+    available = []
+    for shares in by_group.values():
+        total = 0
+        for ver in reversed(sort_versions(None, list(shares))):
+            total += shares[ver]
+            if total >= CHROME_MIN_SHARE:
+                available.append(ver)
+                break
+    return sort_versions(None, available)[-1] if available else None
+
+
 def collect_chrome(fetcher, window_start, now) -> tuple[SourceResult, SourceResult]:
     vh = SourceResult("chrome_versionhistory")
     try:
         data = fetcher.fetch(CHROME_VH, expect="json", tag="chrome_versionhistory").json()
-        versions = [v["version"] for v in data.get("versions", []) if re.match(r"^\d+(\.\d+){3}$", v.get("version", ""))]
-        if versions:
-            latest = sort_versions(None, versions)[-1]
+        latest = chrome_available_stable(data.get("releases", []))
+        if latest:
             vh.reference = {"chrome": {"mac_stable": latest, "source_id": "chrome_versionhistory"}}
             vh.note = f"mac stable {latest}"
         else:

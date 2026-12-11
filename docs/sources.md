@@ -13,7 +13,7 @@
 | cvelist | `https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/delta.json`, `https://cveawg.mitre.org/api/cve/{id}` | primary | CVE Terms of Use | facts | ≤25 records per run |
 | nvd | `https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=…` | primary | NVD terms | facts | off by default; ≤3 per run, 6.5 s apart |
 | chrome_releases | `https://chromereleases.googleblog.com/feeds/posts/default/-/Stable%20updates` | primary | unspecified | facts | 1 request; desktop posts only |
-| chrome_versionhistory | `https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions` | primary | unspecified | facts | 1 request |
+| chrome_versionhistory | `https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases` | primary | unspecified | facts | 1 request; newest version offered to at least half of a fraction group |
 | apple_gdmf | `https://gdmf.apple.com/v2/pmv` | primary | unspecified | facts | 1 request; versions only |
 | nodejs_dist | `https://nodejs.org/dist/index.json` | primary | unspecified | facts | 1 request |
 | nodejs_rss | `https://nodejs.org/en/feed/vulnerability.xml` | primary | unspecified | link | 1 request |
