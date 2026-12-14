@@ -1,0 +1,7362 @@
+{
+ "schema_version": "1.1",
+ "feed_date": "2026-12-14",
+ "generated_at": "2026-12-14T00:11:05Z",
+ "generator": {
+  "name": "security-checker",
+  "version": "0.1.0"
+ },
+ "window": {
+  "start": "2026-12-12T12:11:05Z",
+  "end": "2026-12-14T00:11:05Z"
+ },
+ "source_status": [
+  {
+   "source_id": "ghsa",
+   "name": "GitHub Advisory Database (REST)",
+   "status": "ok",
+   "tier": "primary",
+   "license": "CC-BY-4.0",
+   "reuse": "full",
+   "requests": 2,
+   "items": 23,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "ghsa_repo",
+   "name": "GitHub repository advisories (AI tools)",
+   "status": "empty",
+   "tier": "primary",
+   "license": "CC-BY-4.0",
+   "reuse": "full",
+   "requests": 2,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "osv",
+   "name": "OSV.dev (incl. OpenSSF malicious-packages, RustSec, Go, PyPA)",
+   "status": "ok",
+   "tier": "secondary",
+   "license": "per-record (see NOTICE.md)",
+   "reuse": "facts",
+   "requests": 27,
+   "items": 22,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "window ids: MAL=22, other=0, detail-fetched=22, failed=0, skipped=0"
+  },
+  {
+   "source_id": "cisa_kev",
+   "name": "CISA Known Exploited Vulnerabilities",
+   "status": "empty",
+   "tier": "primary",
+   "license": "CC0-1.0",
+   "reuse": "full",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "catalog 2026.12.11, 1826 entries"
+  },
+  {
+   "source_id": "chrome_releases",
+   "name": "Chrome Releases (Stable updates Atom)",
+   "status": "empty",
+   "tier": "primary",
+   "license": "unspecified",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "chrome_versionhistory",
+   "name": "Chrome VersionHistory API",
+   "status": "ok",
+   "tier": "primary",
+   "license": "unspecified",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "mac stable 159.0.8154.59"
+  },
+  {
+   "source_id": "apple_gdmf",
+   "name": "Apple GDMF (versions only)",
+   "status": "error",
+   "tier": "primary",
+   "license": "unspecified",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "error": "network error: SSLCertVerificationError"
+  },
+  {
+   "source_id": "nodejs_dist",
+   "name": "Node.js dist index",
+   "status": "empty",
+   "tier": "primary",
+   "license": "unspecified",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "nodejs_rss",
+   "name": "Node.js vulnerability RSS",
+   "status": "ok",
+   "tier": "primary",
+   "license": "unspecified",
+   "reuse": "link",
+   "requests": 1,
+   "items": 1,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "nodejs_securitywg",
+   "name": "nodejs/security-wg core index",
+   "status": "ok",
+   "tier": "primary",
+   "license": "unverified",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "204 entries"
+  },
+  {
+   "source_id": "endoflife_date",
+   "name": "endoflife.date API v1 (release lines, EOL, latest patch)",
+   "status": "ok",
+   "tier": "secondary",
+   "license": "MIT",
+   "reuse": "full",
+   "requests": 17,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "17 products"
+  },
+  {
+   "source_id": "cvelist",
+   "name": "CVE List V5 (cvelistV5 / CVE Services)",
+   "status": "empty",
+   "tier": "primary",
+   "license": "CVE Terms of Use",
+   "reuse": "facts",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "delta: new=0, updated=2; enriched 0/0 items"
+  },
+  {
+   "source_id": "nvd",
+   "name": "NVD CVE API 2.0 (auxiliary)",
+   "status": "skipped",
+   "tier": "primary",
+   "license": "NVD terms of use",
+   "reuse": "facts",
+   "requests": 0,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "auxiliary source; enable with --with-nvd"
+  },
+  {
+   "source_id": "epss",
+   "name": "FIRST EPSS",
+   "status": "empty",
+   "tier": "primary",
+   "license": "EPSS terms (attribution)",
+   "reuse": "facts",
+   "requests": 0,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "no CVE ids to score"
+  },
+  {
+   "source_id": "geeknews",
+   "name": "GeekNews Atom (keyword filtered)",
+   "status": "empty",
+   "tier": "community",
+   "license": "no reuse license found",
+   "reuse": "link",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "hn_algolia",
+   "name": "Hacker News (Algolia API)",
+   "status": "empty",
+   "tier": "community",
+   "license": "unspecified",
+   "reuse": "link",
+   "requests": 4,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "kisa_boho",
+   "name": "KISA Boho-nara security notices RSS",
+   "status": "empty",
+   "tier": "primary",
+   "license": "KOGL not confirmed",
+   "reuse": "link",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "blog_socket",
+   "name": "Socket blog",
+   "status": "empty",
+   "tier": "secondary",
+   "license": "unverified",
+   "reuse": "link",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "blog_stepsecurity",
+   "name": "StepSecurity blog",
+   "status": "ok",
+   "tier": "secondary",
+   "license": "unverified",
+   "reuse": "link",
+   "requests": 1,
+   "items": 1,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "blog_aikido",
+   "name": "Aikido blog",
+   "status": "empty",
+   "tier": "secondary",
+   "license": "unverified",
+   "reuse": "link",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "blog_snyk",
+   "name": "Snyk blog",
+   "status": "empty",
+   "tier": "secondary",
+   "license": "unverified",
+   "reuse": "link",
+   "requests": 1,
+   "items": 0,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z"
+  },
+  {
+   "source_id": "manual_inputs",
+   "name": "Manual URL inputs (inputs/manual.yaml)",
+   "status": "ok",
+   "tier": "community",
+   "license": "n/a",
+   "reuse": "link",
+   "requests": 2,
+   "items": 2,
+   "http_status": null,
+   "fetched_at": "2026-12-14T00:11:05Z",
+   "note": "2 entries, 0 pending primary confirmation (not published)"
+  }
+ ],
+ "items": [
+  {
+   "id": "GHSA-2h6m-rrhg-cvvf",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in lib-python-v1-1 (PyPI)",
+   "summary_ko": "PyPI package `lib-python-v1-1` (versions 1.1.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "lib-python-v1-1",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.1.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 1.1.0",
+     "purl": "pkg:pypi/lib-python-v1-1"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "lib-python-v1-1"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "lib-python-v1-1"
+     ],
+     "vulnerable_if": "PyPI:= 1.1.0"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "lib-python-v1-1"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "lib-python-v1-1"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-2h6m-rrhg-cvvf"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-2h6m-rrhg-cvvf",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T12:30:31Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T12:30:26Z",
+   "modified_at": "2026-12-13T12:30:31Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-39qq-m3wr-j8qv",
+   "aliases": [
+    "MAL-2026-21804"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @avi2dg/subquo-darwin-arm64",
+   "summary_ko": "npm package `@avi2dg/subquo-darwin-arm64` (versions 0.2.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@avi2dg/subquo-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.2.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.2.1",
+     "purl": "pkg:npm/@avi2dg/subquo-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@avi2dg/subquo-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@avi2dg/subquo-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.2.1"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@avi2dg/subquo-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@avi2dg/subquo-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-39qq-m3wr-j8qv",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21804"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-39qq-m3wr-j8qv",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T14:07:51Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21804",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T14:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T14:07:49Z",
+   "modified_at": "2026-12-13T14:07:51Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-3vxg-r4wc-jp5x",
+   "aliases": [
+    "MAL-2026-21813"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @deveco-test/deveco-code-darwin-arm64",
+   "summary_ko": "npm package `@deveco-test/deveco-code-darwin-arm64` (versions 0.0.0-daily-20261214) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@deveco-test/deveco-code-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.0.0-daily-20261214"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.0.0-daily-20261214",
+     "purl": "pkg:npm/@deveco-test/deveco-code-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@deveco-test/deveco-code-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@deveco-test/deveco-code-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.0.0-daily-20261214"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@deveco-test/deveco-code-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@deveco-test/deveco-code-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-3vxg-r4wc-jp5x",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21813"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-3vxg-r4wc-jp5x",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:47:14Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21813",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:30:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T17:47:12Z",
+   "modified_at": "2026-12-13T17:47:14Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-42qq-v8qw-r2xv",
+   "aliases": [
+    "MAL-2026-21800"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in dsh-blender-hud",
+   "summary_ko": "npm package `dsh-blender-hud` (versions 0.1.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "dsh-blender-hud",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.0",
+     "purl": "pkg:npm/dsh-blender-hud"
+    },
+    {
+     "product": "dsh-blender-hud",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.1",
+     "purl": "pkg:npm/dsh-blender-hud"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "dsh-blender-hud"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "dsh-blender-hud",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.0"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "dsh-blender-hud"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "dsh-blender-hud",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.1"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "dsh-blender-hud"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "dsh-blender-hud"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-42qq-v8qw-r2xv",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21800"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-42qq-v8qw-r2xv",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T08:43:23Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21800",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T09:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T08:18:41Z",
+   "modified_at": "2026-12-13T08:43:23Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-4rm8-c2c7-2qhv",
+   "aliases": [
+    "MAL-2026-21806"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in dsh-pcwork",
+   "summary_ko": "npm package `dsh-pcwork` (versions 0.3.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "dsh-pcwork",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.0",
+     "purl": "pkg:npm/dsh-pcwork"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "dsh-pcwork"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "dsh-pcwork",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.0"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "dsh-pcwork"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "dsh-pcwork"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-4rm8-c2c7-2qhv",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21806"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-4rm8-c2c7-2qhv",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T15:40:12Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21806",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T15:40:03Z",
+   "modified_at": "2026-12-13T15:40:12Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-4vhx-6c2m-55hv",
+   "aliases": [
+    "MAL-2026-21799"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @piezas/mock-win32-x64",
+   "summary_ko": "npm package `@piezas/mock-win32-x64` (versions 0.1.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@piezas/mock-win32-x64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.0",
+     "purl": "pkg:npm/@piezas/mock-win32-x64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@piezas/mock-win32-x64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@piezas/mock-win32-x64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.0"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@piezas/mock-win32-x64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@piezas/mock-win32-x64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-4vhx-6c2m-55hv",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21799"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-4vhx-6c2m-55hv",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T02:20:00Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21799",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T02:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T02:19:58Z",
+   "modified_at": "2026-12-13T02:20:00Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-74rj-pf8x-frv3",
+   "aliases": [
+    "MAL-2026-21803"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @ttsc/graph-darwin-arm64",
+   "summary_ko": "npm package `@ttsc/graph-darwin-arm64` (versions 0.39.8) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@ttsc/graph-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.39.8"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.39.8",
+     "purl": "pkg:npm/@ttsc/graph-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@ttsc/graph-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@ttsc/graph-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.39.8"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@ttsc/graph-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@ttsc/graph-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-74rj-pf8x-frv3",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21803"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-74rj-pf8x-frv3",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T12:54:11Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21803",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T13:30:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T12:54:10Z",
+   "modified_at": "2026-12-13T12:54:11Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-76h5-c8qf-952r",
+   "aliases": [
+    "MAL-2026-21802"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @undefineds.co/xpod-darwin-arm64",
+   "summary_ko": "npm package `@undefineds.co/xpod-darwin-arm64` (versions 0.4.38) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@undefineds.co/xpod-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.4.38"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.4.38",
+     "purl": "pkg:npm/@undefineds.co/xpod-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@undefineds.co/xpod-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@undefineds.co/xpod-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.4.38"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@undefineds.co/xpod-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@undefineds.co/xpod-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-76h5-c8qf-952r",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21802"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-76h5-c8qf-952r",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T10:49:08Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21802",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T11:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T10:49:06Z",
+   "modified_at": "2026-12-13T10:49:08Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-77xg-2hc8-c9pq",
+   "aliases": [
+    "MAL-2026-21811"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @acidify/yogurt-darwin-arm64",
+   "summary_ko": "npm package `@acidify/yogurt-darwin-arm64` (versions 0.1.0-dev.277) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@acidify/yogurt-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.0-dev.277"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.0-dev.277",
+     "purl": "pkg:npm/@acidify/yogurt-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@acidify/yogurt-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@acidify/yogurt-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.0-dev.277"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@acidify/yogurt-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@acidify/yogurt-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-77xg-2hc8-c9pq",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21811"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-77xg-2hc8-c9pq",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:57:49Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21811",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:30:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T17:57:30Z",
+   "modified_at": "2026-12-13T17:57:49Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-9cc8-9758-9h2g",
+   "aliases": [
+    "MAL-2026-21810"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in pairtty-darwin-arm64",
+   "summary_ko": "npm package `pairtty-darwin-arm64` (versions 0.2.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "pairtty-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.2.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.2.1",
+     "purl": "pkg:npm/pairtty-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "pairtty-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "pairtty-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.2.1"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "pairtty-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "pairtty-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-9cc8-9758-9h2g",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21810"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-9cc8-9758-9h2g",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:48:50Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21810",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:30:02Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T16:48:48Z",
+   "modified_at": "2026-12-13T16:48:50Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-fr4c-g78m-cgf2",
+   "aliases": [
+    "MAL-2026-21808"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @threadedstack/wmd-darwin-arm64",
+   "summary_ko": "npm package `@threadedstack/wmd-darwin-arm64` (versions 0.1.135) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@threadedstack/wmd-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.135"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.135",
+     "purl": "pkg:npm/@threadedstack/wmd-darwin-arm64"
+    },
+    {
+     "product": "@threadedstack/wmd-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.117"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.117",
+     "purl": "pkg:npm/@threadedstack/wmd-darwin-arm64"
+    },
+    {
+     "product": "@threadedstack/wmd-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.113"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.113",
+     "purl": "pkg:npm/@threadedstack/wmd-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@threadedstack/wmd-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@threadedstack/wmd-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.135"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@threadedstack/wmd-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@threadedstack/wmd-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.117"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@threadedstack/wmd-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@threadedstack/wmd-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.113"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@threadedstack/wmd-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@threadedstack/wmd-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-fr4c-g78m-cgf2",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21808"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-fr4c-g78m-cgf2",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:29:05Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21808",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T16:45:32Z",
+   "modified_at": "2026-12-13T17:29:05Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-gmqg-mvmh-m6j3",
+   "aliases": [
+    "MAL-2026-21807"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in plasmite",
+   "summary_ko": "npm package `plasmite` (versions 2.0.3) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "plasmite",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "2.0.3"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 2.0.3",
+     "purl": "pkg:npm/plasmite"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "plasmite"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "plasmite",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 2.0.3"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "plasmite"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "plasmite"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-gmqg-mvmh-m6j3",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21807"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-gmqg-mvmh-m6j3",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T15:26:01Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21807",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T15:26:00Z",
+   "modified_at": "2026-12-13T15:26:01Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-jp6r-x9hv-7fv3",
+   "aliases": [
+    "MAL-2026-21809"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in hsight",
+   "summary_ko": "npm package `hsight` (versions 0.1.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "hsight",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.1",
+     "purl": "pkg:npm/hsight"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "hsight"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "hsight",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.1"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "hsight"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "hsight"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-jp6r-x9hv-7fv3",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21809"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-jp6r-x9hv-7fv3",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:33:10Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21809",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:30:02Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T16:33:08Z",
+   "modified_at": "2026-12-13T16:33:10Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-mcrx-f8qh-m42q",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in lib-python-v1-7 (PyPI)",
+   "summary_ko": "PyPI package `lib-python-v1-7` (versions 1.7.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "lib-python-v1-7",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.7.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 1.7.1",
+     "purl": "pkg:pypi/lib-python-v1-7"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "lib-python-v1-7"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "lib-python-v1-7"
+     ],
+     "vulnerable_if": "PyPI:= 1.7.1"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "lib-python-v1-7"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "lib-python-v1-7"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-mcrx-f8qh-m42q"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-mcrx-f8qh-m42q",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T21:31:08Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T21:31:06Z",
+   "modified_at": "2026-12-13T21:31:08Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-phf2-q8v7-954q",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in miloco (PyPI)",
+   "summary_ko": "PyPI package `miloco` (versions 99.0.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "miloco",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "99.0.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 99.0.0",
+     "purl": "pkg:pypi/miloco"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "miloco"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "miloco"
+     ],
+     "vulnerable_if": "PyPI:= 99.0.0"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "miloco"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "miloco"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-phf2-q8v7-954q"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-phf2-q8v7-954q",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T21:31:08Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T21:31:06Z",
+   "modified_at": "2026-12-13T21:31:08Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-pq2f-894x-m46c",
+   "aliases": [
+    "MAL-2026-21814"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @mightybot/chief-darwin-arm64",
+   "summary_ko": "npm package `@mightybot/chief-darwin-arm64` (versions 0.3.9-rc.2) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@mightybot/chief-darwin-arm64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.9-rc.2"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.9-rc.2",
+     "purl": "pkg:npm/@mightybot/chief-darwin-arm64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@mightybot/chief-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@mightybot/chief-darwin-arm64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.9-rc.2"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@mightybot/chief-darwin-arm64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@mightybot/chief-darwin-arm64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-pq2f-894x-m46c",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21814"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-pq2f-894x-m46c",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T17:38:31Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21814",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T17:38:29Z",
+   "modified_at": "2026-12-13T17:38:31Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-pwmf-wpm2-3jgm",
+   "aliases": [
+    "MAL-2026-21794"
+   ],
+   "type": "malware",
+   "status": "updated",
+   "title": "Malware in @zebbern/hacktricks-mcp",
+   "summary_ko": "npm package `@zebbern/hacktricks-mcp` (versions 0.3.2) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@zebbern/hacktricks-mcp",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.2"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.2",
+     "purl": "pkg:npm/@zebbern/hacktricks-mcp"
+    },
+    {
+     "product": "@zebbern/hacktricks-mcp",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.6"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.6",
+     "purl": "pkg:npm/@zebbern/hacktricks-mcp"
+    },
+    {
+     "product": "@zebbern/hacktricks-mcp",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.8"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.8",
+     "purl": "pkg:npm/@zebbern/hacktricks-mcp"
+    },
+    {
+     "product": "@zebbern/hacktricks-mcp",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.3.9"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.3.9",
+     "purl": "pkg:npm/@zebbern/hacktricks-mcp"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@zebbern/hacktricks-mcp"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@zebbern/hacktricks-mcp",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.2"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@zebbern/hacktricks-mcp"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@zebbern/hacktricks-mcp",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.6"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@zebbern/hacktricks-mcp"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@zebbern/hacktricks-mcp",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.8"
+    },
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@zebbern/hacktricks-mcp"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@zebbern/hacktricks-mcp",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.3.9"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@zebbern/hacktricks-mcp"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@zebbern/hacktricks-mcp"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21794"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T15:27:13Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21794",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-12T08:27:28Z",
+   "modified_at": "2026-12-13T15:27:13Z",
+   "first_seen_at": "2026-12-13T00:10:47Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-qxxf-4692-6m35",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in anthropic-utils (PyPI)",
+   "summary_ko": "PyPI package `anthropic-utils` (versions 0.28.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "anthropic-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "0.28.1"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.28.1",
+     "purl": "pkg:pypi/anthropic-utils"
+    },
+    {
+     "product": "anthropic-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "0.28.2"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.28.2",
+     "purl": "pkg:pypi/anthropic-utils"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "anthropic-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "anthropic-utils"
+     ],
+     "vulnerable_if": "PyPI:= 0.28.1"
+    },
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "anthropic-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "anthropic-utils"
+     ],
+     "vulnerable_if": "PyPI:= 0.28.2"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "anthropic-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "anthropic-utils"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-qxxf-4692-6m35"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-qxxf-4692-6m35",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T03:30:26Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T00:30:33Z",
+   "modified_at": "2026-12-13T03:30:26Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-rgcw-2wxx-4x2f",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in claude-utils (PyPI)",
+   "summary_ko": "PyPI package `claude-utils` (versions 1.0.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "claude-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.0.0"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 1.0.0",
+     "purl": "pkg:pypi/claude-utils"
+    },
+    {
+     "product": "claude-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.0.2"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 1.0.2",
+     "purl": "pkg:pypi/claude-utils"
+    },
+    {
+     "product": "claude-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.0.3"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 1.0.3",
+     "purl": "pkg:pypi/claude-utils"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "claude-utils"
+     ],
+     "vulnerable_if": "PyPI:= 1.0.0"
+    },
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "claude-utils"
+     ],
+     "vulnerable_if": "PyPI:= 1.0.2"
+    },
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "claude-utils"
+     ],
+     "vulnerable_if": "PyPI:= 1.0.3"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "claude-utils"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-rgcw-2wxx-4x2f"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-rgcw-2wxx-4x2f",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T03:30:27Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T00:30:32Z",
+   "modified_at": "2026-12-13T03:30:27Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-rr7x-2gg5-2g7v",
+   "aliases": [
+    "MAL-2026-21805"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @disjukr/execute",
+   "summary_ko": "npm package `@disjukr/execute` (versions 0.1.11) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@disjukr/execute",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "0.1.11"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 0.1.11",
+     "purl": "pkg:npm/@disjukr/execute"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@disjukr/execute"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@disjukr/execute",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 0.1.11"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@disjukr/execute"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@disjukr/execute"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-rr7x-2gg5-2g7v",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21805"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-rr7x-2gg5-2g7v",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T15:21:44Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21805",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T16:30:04Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T15:21:42Z",
+   "modified_at": "2026-12-13T15:21:44Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "GHSA-w463-4672-x897",
+   "aliases": [
+    "MAL-2026-21812"
+   ],
+   "type": "malware",
+   "status": "new",
+   "title": "Malware in @appthreat/parsa-darwin-x64",
+   "summary_ko": "npm package `@appthreat/parsa-darwin-x64` (versions 2.0.3) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "npm"
+   ],
+   "affected": [
+    {
+     "product": "@appthreat/parsa-darwin-x64",
+     "ecosystem": "npm",
+     "ranges": [],
+     "versions": [
+      "2.0.3"
+     ],
+     "range_source": "ghsa",
+     "range_raw": "= 2.0.3",
+     "purl": "pkg:npm/@appthreat/parsa-darwin-x64"
+    }
+   ],
+   "severity": {
+    "level": "critical",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "npm.package",
+     "params": {
+      "name": "@appthreat/parsa-darwin-x64"
+     },
+     "argv": [
+      "npm",
+      "ls",
+      "@appthreat/parsa-darwin-x64",
+      "--all"
+     ],
+     "vulnerable_if": "npm:= 2.0.3"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "npm.remove",
+     "params": {
+      "name": "@appthreat/parsa-darwin-x64"
+     },
+     "argv": [
+      "npm",
+      "uninstall",
+      "@appthreat/parsa-darwin-x64"
+     ],
+     "restart_required": false,
+     "note_id": "npm.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "ghsa": "https://github.com/advisories/GHSA-w463-4672-x897",
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21812"
+   },
+   "sources": [
+    {
+     "source_id": "ghsa",
+     "url": "https://github.com/advisories/GHSA-w463-4672-x897",
+     "tier": "primary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:03:50Z",
+     "license": "CC-BY-4.0",
+     "reuse": "full",
+     "attribution": "GitHub Advisory Database, CC BY 4.0; titles reused, summaries rewritten"
+    },
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21812",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T18:30:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T18:03:48Z",
+   "modified_at": "2026-12-13T18:03:50Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "MAL-2026-21797",
+   "aliases": [],
+   "type": "malware",
+   "status": "updated",
+   "title": "Malicious code in anthropic-utils (PyPI)",
+   "summary_ko": "PyPI package `anthropic-utils` (versions 0.28.1, 0.28.2) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "anthropic-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "0.28.1",
+      "0.28.2"
+     ],
+     "range_source": "osv",
+     "range_raw": "2 listed versions",
+     "purl": "pkg:pypi/anthropic-utils"
+    }
+   ],
+   "severity": {
+    "level": "unknown",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "anthropic-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "anthropic-utils"
+     ],
+     "vulnerable_if": "PyPI:2 listed versions"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "anthropic-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "anthropic-utils"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21797"
+   },
+   "sources": [
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21797",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T00:45:02Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-12T22:37:21Z",
+   "modified_at": "2026-12-13T00:45:02Z",
+   "first_seen_at": "2026-12-13T00:10:47Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "MAL-2026-21798",
+   "aliases": [],
+   "type": "malware",
+   "status": "updated",
+   "title": "Malicious code in claude-utils (PyPI)",
+   "summary_ko": "PyPI package `claude-utils` (versions 1.0.0, 1.0.2, 1.0.3) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "claude-utils",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.0.0",
+      "1.0.2",
+      "1.0.3"
+     ],
+     "range_source": "osv",
+     "range_raw": "3 listed versions",
+     "purl": "pkg:pypi/claude-utils"
+    }
+   ],
+   "severity": {
+    "level": "unknown",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "claude-utils"
+     ],
+     "vulnerable_if": "PyPI:3 listed versions"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "claude-utils"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "claude-utils"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21798"
+   },
+   "sources": [
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21798",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T00:45:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-12T22:40:12Z",
+   "modified_at": "2026-12-13T00:45:03Z",
+   "first_seen_at": "2026-12-13T00:10:47Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "MAL-2026-21801",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in lib-python-v1-1 (PyPI)",
+   "summary_ko": "PyPI package `lib-python-v1-1` (versions 1.1.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "lib-python-v1-1",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.1.0"
+     ],
+     "range_source": "osv",
+     "range_raw": "1 listed versions",
+     "purl": "pkg:pypi/lib-python-v1-1"
+    }
+   ],
+   "severity": {
+    "level": "unknown",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "lib-python-v1-1"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "lib-python-v1-1"
+     ],
+     "vulnerable_if": "PyPI:1 listed versions"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "lib-python-v1-1"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "lib-python-v1-1"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21801"
+   },
+   "sources": [
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21801",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T10:45:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T09:47:39Z",
+   "modified_at": "2026-12-13T10:45:03Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "MAL-2026-21815",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in lib-python-v1-7 (PyPI)",
+   "summary_ko": "PyPI package `lib-python-v1-7` (versions 1.7.1) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "lib-python-v1-7",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "1.7.1"
+     ],
+     "range_source": "osv",
+     "range_raw": "1 listed versions",
+     "purl": "pkg:pypi/lib-python-v1-7"
+    }
+   ],
+   "severity": {
+    "level": "unknown",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "lib-python-v1-7"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "lib-python-v1-7"
+     ],
+     "vulnerable_if": "PyPI:1 listed versions"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "lib-python-v1-7"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "lib-python-v1-7"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21815"
+   },
+   "sources": [
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21815",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T21:15:03Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T19:55:04Z",
+   "modified_at": "2026-12-13T21:15:03Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  },
+  {
+   "id": "MAL-2026-21816",
+   "aliases": [],
+   "type": "malware",
+   "status": "new",
+   "title": "Malicious code in miloco (PyPI)",
+   "summary_ko": "PyPI package `miloco` (versions 99.0.0) was reported as malicious. If it is installed, remove it and rotate tokens and keys on any machine where it was installed or run.",
+   "tags": [
+    "pypi"
+   ],
+   "affected": [
+    {
+     "product": "miloco",
+     "ecosystem": "PyPI",
+     "ranges": [],
+     "versions": [
+      "99.0.0"
+     ],
+     "range_source": "osv",
+     "range_raw": "1 listed versions",
+     "purl": "pkg:pypi/miloco"
+    }
+   ],
+   "severity": {
+    "level": "unknown",
+    "cvss": null
+   },
+   "epss": null,
+   "kev": {
+    "listed": false
+   },
+   "exploitation": "unknown",
+   "priority": "urgent",
+   "priority_reason": "malicious package",
+   "actionable": true,
+   "check": [
+    {
+     "os": "any",
+     "template_id": "pypi.package",
+     "params": {
+      "name": "miloco"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "show",
+      "miloco"
+     ],
+     "vulnerable_if": "PyPI:1 listed versions"
+    }
+   ],
+   "fix": [
+    {
+     "template_id": "pypi.remove",
+     "params": {
+      "name": "miloco"
+     },
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "uninstall",
+      "miloco"
+     ],
+     "restart_required": false,
+     "note_id": "pypi.remove"
+    }
+   ],
+   "links": {
+    "vendor": [],
+    "discovery": [],
+    "osv": "https://osv.dev/vulnerability/MAL-2026-21816"
+   },
+   "sources": [
+    {
+     "source_id": "osv",
+     "url": "https://osv.dev/vulnerability/MAL-2026-21816",
+     "tier": "secondary",
+     "fetched_at": "2026-12-14T00:11:05Z",
+     "source_modified_at": "2026-12-13T21:15:02Z",
+     "license": "Apache-2.0",
+     "reuse": "full"
+    }
+   ],
+   "confidence": "primary",
+   "published_at": "2026-12-13T20:43:56Z",
+   "modified_at": "2026-12-13T21:15:02Z",
+   "first_seen_at": "2026-12-14T00:11:05Z",
+   "withdrawn_at": null
+  }
+ ],
+ "signals": [
+  {
+   "source_id": "manual_inputs",
+   "title": "Manually added link (confirmed in primary source: CVE-2026-142748)",
+   "url": "https://x.com/uriklarman/status/2131170321650585909",
+   "published_at": "2026-12-14T00:11:05Z",
+   "matched": [
+    "manual"
+   ],
+   "mentioned_ids": [
+    "CVE-2026-142748"
+   ],
+   "confidence": "confirmed",
+   "reuse": "link"
+  },
+  {
+   "source_id": "manual_inputs",
+   "title": "Manually added link (confirmed in primary source: CVE-2026-145650)",
+   "url": "https://x.com/cvedotnow/status/2129390971284505048",
+   "published_at": "2026-12-14T00:11:05Z",
+   "matched": [
+    "manual"
+   ],
+   "mentioned_ids": [
+    "CVE-2026-145650"
+   ],
+   "confidence": "confirmed",
+   "reuse": "link"
+  },
+  {
+   "source_id": "blog_stepsecurity",
+   "title": "Secure Registry Now Supports the Terraform Registry: Protect Your Infrastructure from Compromised Providers and Modules",
+   "url": "https://www.stepsecurity.io/blog/secure-registry-now-supports-the-terraform-registry-protect-your-infrastructure-from-compromised-providers-and-modules",
+   "published_at": "2026-12-12T03:32:07Z",
+   "matched": [
+    "compromis"
+   ],
+   "mentioned_ids": [],
+   "confidence": "unconfirmed",
+   "reuse": "link"
+  },
+  {
+   "source_id": "nodejs_rss",
+   "title": "Wednesday, December 9, 2026 Security Releases",
+   "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+   "published_at": "2026-12-09T00:00:00Z",
+   "matched": [
+    "nodejs-security"
+   ],
+   "mentioned_ids": [],
+   "confidence": "confirmed",
+   "reuse": "link"
+  }
+ ],
+ "reference": {
+  "chrome": {
+   "mac_stable": "159.0.8154.59",
+   "source_id": "chrome_versionhistory"
+  },
+  "node": {
+   "latest_by_major": {
+    "26": "26.15.0",
+    "25": "25.9.0",
+    "24": "24.24.0",
+    "23": "23.11.1",
+    "22": "22.24.0",
+    "21": "21.7.3",
+    "20": "20.20.2",
+    "19": "19.9.0",
+    "18": "18.20.8",
+    "17": "17.9.1",
+    "16": "16.20.2",
+    "15": "15.14.0",
+    "14": "14.21.3",
+    "13": "13.14.0",
+    "12": "12.22.12",
+    "11": "11.15.0",
+    "10": "10.24.1",
+    "9": "9.11.2",
+    "8": "8.17.0",
+    "7": "7.10.1",
+    "6": "6.17.1",
+    "5": "5.12.0",
+    "4": "4.9.1",
+    "0": "0.12.18"
+   },
+   "latest_security_by_major": {
+    "26": "26.15.0",
+    "25": "25.8.2",
+    "24": "24.24.0",
+    "23": "23.11.1",
+    "22": "22.24.0",
+    "21": "21.7.3",
+    "20": "20.20.2",
+    "19": "19.6.1",
+    "18": "18.20.6",
+    "17": "17.7.2",
+    "16": "16.20.2",
+    "15": "15.10.0",
+    "14": "14.21.3",
+    "13": "13.8.0",
+    "12": "12.22.11",
+    "11": "11.10.1",
+    "10": "10.24.1",
+    "9": "9.10.0",
+    "8": "8.17.0",
+    "7": "7.10.1",
+    "6": "6.17.0",
+    "4": "4.9.0",
+    "0": "0.12.17"
+   },
+   "source_id": "nodejs_dist"
+  }
+ },
+ "notice": "Data attribution: GitHub Advisory Database (CC BY 4.0, titles reused, summaries rewritten by this project); CISA KEV (CC0); OSV.dev records under each source's license (OpenSSF malicious-packages Apache-2.0, RustSec CC0, Go/PyPA CC BY 4.0); CVE records per CVE Terms of Use; See EPSS at https://www.first.org/epss. Runtime release lines: endoflife.date (MIT). News and community entries are title + link only. No warranty of completeness or accuracy. See NOTICE.md.",
+ "runtimes": {
+  "source_id": "endoflife_date",
+  "fetched_at": "2026-12-14T00:11:05Z",
+  "products": {
+   "alpine": {
+    "product": "alpine",
+    "url": "https://endoflife.date/alpine",
+    "cycles": [
+     {
+      "cycle": "3.25",
+      "release_date": "2026-12-03",
+      "eol": "2028-11-01",
+      "latest": "3.25.0",
+      "latest_date": "2026-12-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.24",
+      "release_date": "2026-06-09",
+      "eol": "2028-06-01",
+      "latest": "3.24.4",
+      "latest_date": "2026-11-05",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.23",
+      "release_date": "2025-12-04",
+      "eol": "2027-11-01",
+      "latest": "3.23.8",
+      "latest_date": "2026-11-05",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.22",
+      "release_date": "2025-05-30",
+      "eol": "2027-05-01",
+      "latest": "3.22.8",
+      "latest_date": "2026-11-05",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.21",
+      "release_date": "2024-12-05",
+      "eol": "2026-11-01",
+      "latest": "3.21.10",
+      "latest_date": "2026-11-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.20",
+      "release_date": "2024-05-22",
+      "eol": "2026-04-01",
+      "latest": "3.20.10",
+      "latest_date": "2026-04-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.19",
+      "release_date": "2023-12-07",
+      "eol": "2025-11-01",
+      "latest": "3.19.9",
+      "latest_date": "2025-10-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.18",
+      "release_date": "2023-05-09",
+      "eol": "2025-05-09",
+      "latest": "3.18.12",
+      "latest_date": "2025-02-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.17",
+      "release_date": "2022-11-22",
+      "eol": "2024-11-22",
+      "latest": "3.17.10",
+      "latest_date": "2024-09-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.16",
+      "release_date": "2022-05-23",
+      "eol": "2024-05-23",
+      "latest": "3.16.9",
+      "latest_date": "2024-01-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.15",
+      "release_date": "2021-11-24",
+      "eol": "2023-11-01",
+      "latest": "3.15.11",
+      "latest_date": "2023-11-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.14",
+      "release_date": "2021-06-15",
+      "eol": "2023-05-01",
+      "latest": "3.14.10",
+      "latest_date": "2023-03-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.13",
+      "release_date": "2021-01-14",
+      "eol": "2022-11-01",
+      "latest": "3.13.12",
+      "latest_date": "2022-08-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.12",
+      "release_date": "2020-05-29",
+      "eol": "2022-05-01",
+      "latest": "3.12.12",
+      "latest_date": "2022-04-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.11",
+      "release_date": "2019-12-19",
+      "eol": "2021-11-01",
+      "latest": "3.11.13",
+      "latest_date": "2021-11-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.10",
+      "release_date": "2019-06-19",
+      "eol": "2021-05-01",
+      "latest": "3.10.9",
+      "latest_date": "2021-04-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.9",
+      "release_date": "2019-01-29",
+      "eol": "2020-11-01",
+      "latest": "3.9.6",
+      "latest_date": "2020-04-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.8",
+      "release_date": "2018-06-26",
+      "eol": "2020-05-01",
+      "latest": "3.8.5",
+      "latest_date": "2020-01-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.7",
+      "release_date": "2017-11-30",
+      "eol": "2019-11-01",
+      "latest": "3.7.3",
+      "latest_date": "2019-03-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.6",
+      "release_date": "2017-05-24",
+      "eol": "2019-05-01",
+      "latest": "3.6.5",
+      "latest_date": "2019-03-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.5",
+      "release_date": "2016-12-22",
+      "eol": "2018-11-01",
+      "latest": "3.5.3",
+      "latest_date": "2018-09-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.4",
+      "release_date": "2016-05-31",
+      "eol": "2018-05-01",
+      "latest": "3.4.6",
+      "latest_date": "2016-11-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.3",
+      "release_date": "2015-12-19",
+      "eol": "2017-11-01",
+      "latest": "3.3.3",
+      "latest_date": "2016-03-24",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.2",
+      "release_date": "2015-05-26",
+      "eol": "2017-05-01",
+      "latest": "3.2.3",
+      "latest_date": "2015-08-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.1",
+      "release_date": "2014-12-10",
+      "eol": "2016-11-01",
+      "latest": "3.1.4",
+      "latest_date": "2015-05-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.0",
+      "release_date": "2014-06-04",
+      "eol": "2016-05-01",
+      "latest": "3.0.6",
+      "latest_date": "2014-10-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.7",
+      "release_date": "2011-01-06",
+      "eol": "2015-11-01",
+      "latest": "2.7.9",
+      "latest_date": "2014-06-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.6",
+      "release_date": "2010-12-15",
+      "eol": "2015-05-01",
+      "latest": "2.6.8",
+      "latest_date": "2016-10-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.5",
+      "release_date": "2010-08-12",
+      "eol": "2014-11-01",
+      "latest": "2.5.4",
+      "latest_date": "2013-03-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.4",
+      "release_date": "2010-07-07",
+      "eol": "2014-05-01",
+      "latest": "2.4.11",
+      "latest_date": "2013-05-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.3",
+      "release_date": "2010-05-19",
+      "eol": "2013-11-01",
+      "latest": "2.3.6",
+      "latest_date": "2012-02-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.2",
+      "release_date": "2010-05-04",
+      "eol": "2013-05-01",
+      "latest": "2.2.5",
+      "latest_date": "2012-02-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.1",
+      "release_date": "2009-12-30",
+      "eol": "2012-11-01",
+      "latest": "2.1.6",
+      "latest_date": "2011-03-23",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "bun": {
+    "product": "bun",
+    "url": "https://endoflife.date/bun",
+    "cycles": [
+     {
+      "cycle": "1",
+      "release_date": "2023-09-07",
+      "eol": false,
+      "latest": "1.4.5",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     }
+    ]
+   },
+   "debian": {
+    "product": "debian",
+    "url": "https://endoflife.date/debian",
+    "cycles": [
+     {
+      "cycle": "13",
+      "release_date": "2025-08-09",
+      "eol": "2030-06-30",
+      "latest": "13.8",
+      "latest_date": "2026-11-21",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "12",
+      "release_date": "2023-06-10",
+      "eol": "2028-06-30",
+      "latest": "12.15",
+      "latest_date": "2026-07-11",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "11",
+      "release_date": "2021-08-14",
+      "eol": "2026-08-31",
+      "latest": "11.11",
+      "latest_date": "2024-08-31",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "10",
+      "release_date": "2019-07-06",
+      "eol": "2024-06-30",
+      "latest": "10.13",
+      "latest_date": "2022-09-10",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "9",
+      "release_date": "2017-06-17",
+      "eol": "2022-07-01",
+      "latest": "9.13",
+      "latest_date": "2020-07-18",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8",
+      "release_date": "2015-04-25",
+      "eol": "2020-06-30",
+      "latest": "8.11",
+      "latest_date": "2018-06-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7",
+      "release_date": "2013-05-04",
+      "eol": "2018-05-31",
+      "latest": "7.11",
+      "latest_date": "2016-06-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "6",
+      "release_date": "2011-02-06",
+      "eol": "2016-02-29",
+      "latest": "6.0.10",
+      "latest_date": "2014-07-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5",
+      "release_date": "2009-02-14",
+      "eol": "2012-02-06",
+      "latest": "5.0.10",
+      "latest_date": "2012-03-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4",
+      "release_date": "2007-04-08",
+      "eol": "2010-02-15",
+      "latest": "4.0r9",
+      "latest_date": "2010-05-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.1",
+      "release_date": "2005-06-06",
+      "eol": "2008-03-31",
+      "latest": "3.1r8",
+      "latest_date": "2008-04-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.0",
+      "release_date": "2002-07-19",
+      "eol": "2006-06-30",
+      "latest": "3.0r6",
+      "latest_date": "2005-06-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.2",
+      "release_date": "2000-08-15",
+      "eol": "2003-06-30",
+      "latest": "2.2r7",
+      "latest_date": "2002-07-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.1",
+      "release_date": "1999-03-09",
+      "eol": "2000-10-30",
+      "latest": "2.1r5",
+      "latest_date": "2000-02-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.0",
+      "release_date": "1998-07-24",
+      "eol": "1999-02-15",
+      "latest": "2.0r5",
+      "latest_date": "1999-02-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.3",
+      "release_date": "1997-07-02",
+      "eol": "1998-12-08",
+      "latest": null,
+      "latest_date": "1998-02-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.2",
+      "release_date": "1996-12-12",
+      "eol": "1997-10-23",
+      "latest": "1.2",
+      "latest_date": "1996-12-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.1",
+      "release_date": "1996-06-17",
+      "eol": "1996-12-12",
+      "latest": "1.1",
+      "latest_date": "1996-06-17",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "deno": {
+    "product": "deno",
+    "url": "https://endoflife.date/deno",
+    "cycles": [
+     {
+      "cycle": "2.9",
+      "release_date": "2026-06-25",
+      "eol": false,
+      "latest": "2.9.9",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.8",
+      "release_date": "2026-05-22",
+      "eol": "2026-06-25",
+      "latest": "2.8.3",
+      "latest_date": "2026-06-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.7",
+      "release_date": "2026-02-25",
+      "eol": "2026-05-22",
+      "latest": "2.7.14",
+      "latest_date": "2026-04-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.6",
+      "release_date": "2025-12-10",
+      "eol": "2026-02-25",
+      "latest": "2.6.10",
+      "latest_date": "2026-02-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.5",
+      "release_date": "2025-09-10",
+      "eol": "2026-04-30",
+      "latest": "2.5.7",
+      "latest_date": "2026-01-27",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "2.4",
+      "release_date": "2025-07-01",
+      "eol": "2025-09-10",
+      "latest": "2.4.5",
+      "latest_date": "2025-08-21",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.3",
+      "release_date": "2025-04-30",
+      "eol": "2025-07-01",
+      "latest": "2.3.7",
+      "latest_date": "2025-06-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.2",
+      "release_date": "2025-02-18",
+      "eol": "2025-10-31",
+      "latest": "2.2.15",
+      "latest_date": "2025-09-30",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "2.1",
+      "release_date": "2024-11-21",
+      "eol": "2025-04-30",
+      "latest": "2.1.14",
+      "latest_date": "2025-09-29",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "2.0",
+      "release_date": "2024-10-08",
+      "eol": "2024-11-21",
+      "latest": "2.0.6",
+      "latest_date": "2024-11-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1",
+      "release_date": "2020-04-13",
+      "eol": "2024-10-09",
+      "latest": "1.46.3",
+      "latest_date": "2024-09-04",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "eclipse-temurin": {
+    "product": "eclipse-temurin",
+    "url": "https://endoflife.date/eclipse-temurin",
+    "cycles": [
+     {
+      "cycle": "27",
+      "release_date": "2026-09-22",
+      "eol": "2027-03-09",
+      "latest": "27.0.1.1+4",
+      "latest_date": "2026-11-18",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "26",
+      "release_date": "2026-03-23",
+      "eol": "2026-09-22",
+      "latest": "26.0.2.1+1",
+      "latest_date": "2026-08-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "25",
+      "release_date": "2025-09-22",
+      "eol": "2033-09-30",
+      "latest": "25.0.5.1+2",
+      "latest_date": "2026-11-18",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "24",
+      "release_date": "2025-03-20",
+      "eol": "2025-09-22",
+      "latest": "24.0.2+12",
+      "latest_date": "2025-07-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "23",
+      "release_date": "2024-09-17",
+      "eol": "2025-03-18",
+      "latest": "23.0.2+7",
+      "latest_date": "2025-01-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "22",
+      "release_date": "2024-03-20",
+      "eol": "2024-09-17",
+      "latest": "22.0.2+9",
+      "latest_date": "2024-07-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "21",
+      "release_date": "2023-10-10",
+      "eol": "2031-09-30",
+      "latest": "21.0.13.1+2",
+      "latest_date": "2026-11-18",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "20",
+      "release_date": "2023-03-23",
+      "eol": "2023-09-19",
+      "latest": "20.0.2+9",
+      "latest_date": "2023-07-21",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "19",
+      "release_date": "2022-09-26",
+      "eol": "2023-03-31",
+      "latest": "19.0.2+7",
+      "latest_date": "2023-01-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "18",
+      "release_date": "2022-03-24",
+      "eol": "2022-09-30",
+      "latest": "18.0.2.1+1",
+      "latest_date": "2022-08-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "17",
+      "release_date": "2021-09-22",
+      "eol": "2029-01-31",
+      "latest": "17.0.21.1+2",
+      "latest_date": "2026-11-18",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "11",
+      "release_date": "2021-08-01",
+      "eol": "2032-01-31",
+      "latest": "11.0.33.1+1",
+      "latest_date": "2026-11-20",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "16",
+      "release_date": "2021-07-30",
+      "eol": "2021-09-30",
+      "latest": "16.0.2+7",
+      "latest_date": "2021-07-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8",
+      "release_date": "2021-07-29",
+      "eol": "2032-12-31",
+      "latest": "8u514-b01",
+      "latest_date": "2026-11-19",
+      "lts": true,
+      "maintained": true
+     }
+    ]
+   },
+   "fedora": {
+    "product": "fedora",
+    "url": "https://endoflife.date/fedora",
+    "cycles": [
+     {
+      "cycle": "45",
+      "release_date": "2026-11-03",
+      "eol": "2027-12-08",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "44",
+      "release_date": "2026-04-28",
+      "eol": "2027-06-02",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "43",
+      "release_date": "2025-10-28",
+      "eol": "2026-12-02",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "42",
+      "release_date": "2025-04-15",
+      "eol": "2026-05-27",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "41",
+      "release_date": "2024-10-29",
+      "eol": "2025-12-15",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "40",
+      "release_date": "2024-04-23",
+      "eol": "2025-05-13",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "39",
+      "release_date": "2023-11-07",
+      "eol": "2024-11-26",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "38",
+      "release_date": "2023-04-18",
+      "eol": "2024-05-21",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "37",
+      "release_date": "2022-11-15",
+      "eol": "2023-12-05",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "36",
+      "release_date": "2022-05-10",
+      "eol": "2023-05-16",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "35",
+      "release_date": "2021-11-02",
+      "eol": "2022-12-13",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "34",
+      "release_date": "2021-04-27",
+      "eol": "2022-06-07",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "33",
+      "release_date": "2020-10-27",
+      "eol": "2021-11-30",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "32",
+      "release_date": "2020-04-28",
+      "eol": "2021-05-25",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "31",
+      "release_date": "2019-10-29",
+      "eol": "2020-11-24",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "30",
+      "release_date": "2019-04-30",
+      "eol": "2020-05-26",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "29",
+      "release_date": "2018-10-30",
+      "eol": "2019-11-26",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "28",
+      "release_date": "2018-05-01",
+      "eol": "2019-05-28",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "27",
+      "release_date": "2017-11-14",
+      "eol": "2018-11-30",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "26",
+      "release_date": "2017-07-11",
+      "eol": "2018-05-29",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "25",
+      "release_date": "2016-11-22",
+      "eol": "2017-12-12",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "24",
+      "release_date": "2016-06-21",
+      "eol": "2017-08-08",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "23",
+      "release_date": "2015-11-03",
+      "eol": "2016-12-20",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "22",
+      "release_date": "2015-05-26",
+      "eol": "2016-07-19",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "21",
+      "release_date": "2014-12-09",
+      "eol": "2015-12-01",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "20",
+      "release_date": "2013-12-17",
+      "eol": "2015-06-23",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "19",
+      "release_date": "2013-07-02",
+      "eol": "2015-01-06",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "18",
+      "release_date": "2013-01-15",
+      "eol": "2014-01-14",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "17",
+      "release_date": "2012-05-29",
+      "eol": "2013-07-30",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "16",
+      "release_date": "2011-11-08",
+      "eol": "2013-02-12",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "15",
+      "release_date": "2011-05-24",
+      "eol": "2012-06-26",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "14",
+      "release_date": "2010-11-02",
+      "eol": "2011-12-09",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "13",
+      "release_date": "2010-05-25",
+      "eol": "2011-06-24",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "12",
+      "release_date": "2009-11-17",
+      "eol": "2010-12-02",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "11",
+      "release_date": "2009-06-09",
+      "eol": "2010-06-25",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10",
+      "release_date": "2008-11-25",
+      "eol": "2009-12-17",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "9",
+      "release_date": "2008-05-13",
+      "eol": "2009-07-10",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8",
+      "release_date": "2007-11-08",
+      "eol": "2009-01-07",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7",
+      "release_date": "2007-05-31",
+      "eol": "2008-06-13",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "6",
+      "release_date": "2006-10-24",
+      "eol": "2007-12-07",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5",
+      "release_date": "2006-03-20",
+      "eol": "2007-07-02",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4",
+      "release_date": "2005-06-13",
+      "eol": "2006-08-07",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3",
+      "release_date": "2004-11-08",
+      "eol": "2006-01-16",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2",
+      "release_date": "2004-05-18",
+      "eol": "2005-04-11",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1",
+      "release_date": "2003-11-05",
+      "eol": "2004-09-20",
+      "latest": null,
+      "latest_date": null,
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "firefox": {
+    "product": "firefox",
+    "url": "https://endoflife.date/firefox",
+    "cycles": [
+     {
+      "cycle": "162",
+      "release_date": "2026-12-08",
+      "eol": "2027-01-12",
+      "latest": "162.0",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "161",
+      "release_date": "2026-11-24",
+      "eol": "2026-12-08",
+      "latest": "161.0.1",
+      "latest_date": "2026-12-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "160",
+      "release_date": "2026-11-10",
+      "eol": "2026-11-24",
+      "latest": "160.0.1",
+      "latest_date": "2026-11-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "159",
+      "release_date": "2026-10-27",
+      "eol": "2026-11-10",
+      "latest": "159.0.1",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "158",
+      "release_date": "2026-10-13",
+      "eol": "2026-10-27",
+      "latest": "158.0.1",
+      "latest_date": "2026-10-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "157",
+      "release_date": "2026-09-29",
+      "eol": "2026-10-13",
+      "latest": "157.0.1",
+      "latest_date": "2026-10-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "156",
+      "release_date": "2026-09-15",
+      "eol": "2026-09-29",
+      "latest": "156.0.1",
+      "latest_date": "2026-09-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "155",
+      "release_date": "2026-09-01",
+      "eol": "2026-09-15",
+      "latest": "155.0.1",
+      "latest_date": "2026-09-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "154",
+      "release_date": "2026-08-18",
+      "eol": "2026-09-01",
+      "latest": "154.0.1",
+      "latest_date": "2026-08-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "153",
+      "release_date": "2026-07-21",
+      "eol": false,
+      "latest": "153.9.0",
+      "latest_date": "2026-12-08",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "152",
+      "release_date": "2026-06-16",
+      "eol": "2026-07-21",
+      "latest": "152.0.6",
+      "latest_date": "2026-07-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "151",
+      "release_date": "2026-05-18",
+      "eol": "2026-06-16",
+      "latest": "151.0.4",
+      "latest_date": "2026-06-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "150",
+      "release_date": "2026-04-21",
+      "eol": "2026-05-18",
+      "latest": "150.0.3",
+      "latest_date": "2026-05-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "149",
+      "release_date": "2026-03-24",
+      "eol": "2026-04-21",
+      "latest": "149.0.2",
+      "latest_date": "2026-04-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "148",
+      "release_date": "2026-02-24",
+      "eol": "2026-03-24",
+      "latest": "148.0.2",
+      "latest_date": "2026-03-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "147",
+      "release_date": "2026-01-13",
+      "eol": "2026-02-24",
+      "latest": "147.0.4",
+      "latest_date": "2026-02-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "146",
+      "release_date": "2025-12-09",
+      "eol": "2026-01-13",
+      "latest": "146.0.1",
+      "latest_date": "2025-12-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "145",
+      "release_date": "2025-11-11",
+      "eol": "2025-12-09",
+      "latest": "145.0.2",
+      "latest_date": "2025-11-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "144",
+      "release_date": "2025-10-14",
+      "eol": "2025-11-11",
+      "latest": "144.0.2",
+      "latest_date": "2025-10-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "143",
+      "release_date": "2025-09-16",
+      "eol": "2025-10-14",
+      "latest": "143.0.4",
+      "latest_date": "2025-10-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "142",
+      "release_date": "2025-08-19",
+      "eol": "2025-09-16",
+      "latest": "142.0.1",
+      "latest_date": "2025-08-27",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "141",
+      "release_date": "2025-07-22",
+      "eol": "2025-08-19",
+      "latest": "141.0.3",
+      "latest_date": "2025-08-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "140",
+      "release_date": "2025-06-24",
+      "eol": "2026-09-29",
+      "latest": "140.17.0",
+      "latest_date": "2026-09-29",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "139",
+      "release_date": "2025-05-27",
+      "eol": "2025-06-24",
+      "latest": "139.0.4",
+      "latest_date": "2025-06-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "138",
+      "release_date": "2025-04-29",
+      "eol": "2025-05-27",
+      "latest": "138.0.4",
+      "latest_date": "2025-05-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "137",
+      "release_date": "2025-04-01",
+      "eol": "2025-04-29",
+      "latest": "137.0.2",
+      "latest_date": "2025-04-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "136",
+      "release_date": "2025-03-04",
+      "eol": "2025-04-01",
+      "latest": "136.0.4",
+      "latest_date": "2025-03-27",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "135",
+      "release_date": "2025-02-04",
+      "eol": "2025-03-04",
+      "latest": "135.0.1",
+      "latest_date": "2025-02-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "134",
+      "release_date": "2025-01-07",
+      "eol": "2025-02-04",
+      "latest": "134.0.2",
+      "latest_date": "2025-01-21",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "133",
+      "release_date": "2024-11-26",
+      "eol": "2025-01-07",
+      "latest": "133.0.3",
+      "latest_date": "2024-12-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "132",
+      "release_date": "2024-10-29",
+      "eol": "2024-11-26",
+      "latest": "132.0.2",
+      "latest_date": "2024-11-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "131",
+      "release_date": "2024-10-01",
+      "eol": "2024-10-29",
+      "latest": "131.0.3",
+      "latest_date": "2024-10-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "130",
+      "release_date": "2024-09-03",
+      "eol": "2024-10-01",
+      "latest": "130.0.1",
+      "latest_date": "2024-09-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "129",
+      "release_date": "2024-08-06",
+      "eol": "2024-09-03",
+      "latest": "129.0.2",
+      "latest_date": "2024-08-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "128",
+      "release_date": "2024-07-09",
+      "eol": "2025-09-16",
+      "latest": "128.14.0",
+      "latest_date": "2025-08-19",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "127",
+      "release_date": "2024-06-11",
+      "eol": "2024-07-09",
+      "latest": "127.0.2",
+      "latest_date": "2024-06-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "126",
+      "release_date": "2024-05-14",
+      "eol": "2024-06-11",
+      "latest": "126.0.1",
+      "latest_date": "2024-05-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "125",
+      "release_date": "2024-04-16",
+      "eol": "2024-05-14",
+      "latest": "125.0.3",
+      "latest_date": "2024-04-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "124",
+      "release_date": "2024-03-19",
+      "eol": "2024-04-16",
+      "latest": "124.0.2",
+      "latest_date": "2024-04-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "123",
+      "release_date": "2024-02-20",
+      "eol": "2024-03-19",
+      "latest": "123.0.1",
+      "latest_date": "2024-03-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "122",
+      "release_date": "2024-01-23",
+      "eol": "2024-02-20",
+      "latest": "122.0.1",
+      "latest_date": "2024-02-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "121",
+      "release_date": "2023-12-19",
+      "eol": "2024-01-23",
+      "latest": "121.0.1",
+      "latest_date": "2024-01-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "120",
+      "release_date": "2023-11-21",
+      "eol": "2023-12-19",
+      "latest": "120.0.1",
+      "latest_date": "2023-11-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "119",
+      "release_date": "2023-10-24",
+      "eol": "2023-11-21",
+      "latest": "119.0.1",
+      "latest_date": "2023-11-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "118",
+      "release_date": "2023-09-26",
+      "eol": "2023-10-24",
+      "latest": "118.0.2",
+      "latest_date": "2023-10-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "117",
+      "release_date": "2023-08-29",
+      "eol": "2023-09-26",
+      "latest": "117.0.1",
+      "latest_date": "2023-09-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "116",
+      "release_date": "2023-08-01",
+      "eol": "2023-08-29",
+      "latest": "116.0.3",
+      "latest_date": "2023-08-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "115",
+      "release_date": "2023-07-04",
+      "eol": "2027-03-31",
+      "latest": "115.47.0",
+      "latest_date": "2026-12-08",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "114",
+      "release_date": "2023-06-06",
+      "eol": "2023-07-04",
+      "latest": "114.0.2",
+      "latest_date": "2023-06-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "113",
+      "release_date": "2023-05-09",
+      "eol": "2023-06-06",
+      "latest": "113.0.2",
+      "latest_date": "2023-05-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "112",
+      "release_date": "2023-04-11",
+      "eol": "2023-05-09",
+      "latest": "112.0.2",
+      "latest_date": "2023-04-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "111",
+      "release_date": "2023-03-14",
+      "eol": "2023-04-11",
+      "latest": "111.0.1",
+      "latest_date": "2023-03-21",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "110",
+      "release_date": "2023-02-14",
+      "eol": "2023-03-14",
+      "latest": "110.0.1",
+      "latest_date": "2023-02-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "109",
+      "release_date": "2023-01-17",
+      "eol": "2023-02-14",
+      "latest": "109.0.1",
+      "latest_date": "2023-01-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "108",
+      "release_date": "2022-12-13",
+      "eol": "2023-01-17",
+      "latest": "108.0.2",
+      "latest_date": "2023-01-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "107",
+      "release_date": "2022-11-15",
+      "eol": "2022-12-13",
+      "latest": "107.0.1",
+      "latest_date": "2022-11-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "106",
+      "release_date": "2022-10-18",
+      "eol": "2022-11-15",
+      "latest": "106.0.5",
+      "latest_date": "2022-11-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "105",
+      "release_date": "2022-09-20",
+      "eol": "2022-10-18",
+      "latest": "105.0.3",
+      "latest_date": "2022-10-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "104",
+      "release_date": "2022-08-23",
+      "eol": "2022-09-20",
+      "latest": "104.0.2",
+      "latest_date": "2022-09-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "103",
+      "release_date": "2022-07-26",
+      "eol": "2022-08-23",
+      "latest": "103.0.2",
+      "latest_date": "2022-08-09",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "git": {
+    "product": "git",
+    "url": "https://endoflife.date/git",
+    "cycles": [
+     {
+      "cycle": "2.56",
+      "release_date": "2026-09-28",
+      "eol": false,
+      "latest": "2.56.1",
+      "latest_date": "2026-10-26",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.55",
+      "release_date": "2026-06-29",
+      "eol": false,
+      "latest": "2.55.1",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.54",
+      "release_date": "2026-04-20",
+      "eol": false,
+      "latest": "2.54.1",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.53",
+      "release_date": "2026-02-02",
+      "eol": false,
+      "latest": "2.53.1",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.52",
+      "release_date": "2025-11-17",
+      "eol": false,
+      "latest": "2.52.1",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.51",
+      "release_date": "2025-08-18",
+      "eol": false,
+      "latest": "2.51.3",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.50",
+      "release_date": "2025-06-16",
+      "eol": false,
+      "latest": "2.50.2",
+      "latest_date": "2026-11-03",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "2.49",
+      "release_date": "2025-03-14",
+      "eol": "2026-11-10",
+      "latest": "2.49.1",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.48",
+      "release_date": "2025-01-10",
+      "eol": "2026-11-10",
+      "latest": "2.48.2",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.47",
+      "release_date": "2024-10-07",
+      "eol": "2025-10-15",
+      "latest": "2.47.3",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.46",
+      "release_date": "2024-07-29",
+      "eol": "2025-07-08",
+      "latest": "2.46.4",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.45",
+      "release_date": "2024-04-29",
+      "eol": "2025-07-08",
+      "latest": "2.45.4",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.44",
+      "release_date": "2024-02-23",
+      "eol": "2025-01-14",
+      "latest": "2.44.4",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.43",
+      "release_date": "2023-11-20",
+      "eol": "2025-01-14",
+      "latest": "2.43.7",
+      "latest_date": "2025-06-13",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "go": {
+    "product": "go",
+    "url": "https://endoflife.date/go",
+    "cycles": [
+     {
+      "cycle": "1.27",
+      "release_date": "2026-08-19",
+      "eol": false,
+      "latest": "1.27.5",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "1.26",
+      "release_date": "2026-02-10",
+      "eol": false,
+      "latest": "1.26.12",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "1.25",
+      "release_date": "2025-08-12",
+      "eol": "2026-08-19",
+      "latest": "1.25.14",
+      "latest_date": "2026-08-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.24",
+      "release_date": "2025-02-11",
+      "eol": "2026-02-10",
+      "latest": "1.24.13",
+      "latest_date": "2026-02-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.23",
+      "release_date": "2024-08-13",
+      "eol": "2025-08-12",
+      "latest": "1.23.12",
+      "latest_date": "2025-08-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.22",
+      "release_date": "2024-02-06",
+      "eol": "2025-02-11",
+      "latest": "1.22.12",
+      "latest_date": "2025-02-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.21",
+      "release_date": "2023-08-08",
+      "eol": "2024-08-13",
+      "latest": "1.21.13",
+      "latest_date": "2024-08-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.20",
+      "release_date": "2023-02-01",
+      "eol": "2024-02-06",
+      "latest": "1.20.14",
+      "latest_date": "2024-02-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.19",
+      "release_date": "2022-08-02",
+      "eol": "2023-09-06",
+      "latest": "1.19.13",
+      "latest_date": "2023-09-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.18",
+      "release_date": "2022-03-15",
+      "eol": "2023-02-01",
+      "latest": "1.18.10",
+      "latest_date": "2023-01-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.17",
+      "release_date": "2021-08-16",
+      "eol": "2022-08-02",
+      "latest": "1.17.13",
+      "latest_date": "2022-08-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.16",
+      "release_date": "2021-02-16",
+      "eol": "2022-03-15",
+      "latest": "1.16.15",
+      "latest_date": "2022-03-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.15",
+      "release_date": "2020-08-11",
+      "eol": "2021-08-16",
+      "latest": "1.15.15",
+      "latest_date": "2021-08-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.14",
+      "release_date": "2020-02-25",
+      "eol": "2021-02-16",
+      "latest": "1.14.15",
+      "latest_date": "2021-02-04",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.13",
+      "release_date": "2019-09-03",
+      "eol": "2020-08-11",
+      "latest": "1.13.15",
+      "latest_date": "2020-08-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.12",
+      "release_date": "2019-02-25",
+      "eol": "2020-02-25",
+      "latest": "1.12.17",
+      "latest_date": "2020-02-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.11",
+      "release_date": "2018-08-24",
+      "eol": "2019-09-03",
+      "latest": "1.11.13",
+      "latest_date": "2019-08-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.10",
+      "release_date": "2018-02-16",
+      "eol": "2019-02-25",
+      "latest": "1.10.8",
+      "latest_date": "2019-01-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.9",
+      "release_date": "2017-08-24",
+      "eol": "2018-08-24",
+      "latest": "1.9.7",
+      "latest_date": "2018-06-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.8",
+      "release_date": "2017-02-16",
+      "eol": "2018-02-16",
+      "latest": "1.8.7",
+      "latest_date": "2018-02-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.7",
+      "release_date": "2016-08-15",
+      "eol": "2017-08-24",
+      "latest": "1.7.6",
+      "latest_date": "2017-05-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.6",
+      "release_date": "2016-02-17",
+      "eol": "2017-02-16",
+      "latest": "1.6.4",
+      "latest_date": "2016-12-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.5",
+      "release_date": "2015-08-19",
+      "eol": "2016-08-15",
+      "latest": "1.5.4",
+      "latest_date": "2016-04-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.4",
+      "release_date": "2014-12-10",
+      "eol": "2016-02-17",
+      "latest": "1.4.3",
+      "latest_date": "2015-09-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.3",
+      "release_date": "2014-06-18",
+      "eol": "2015-08-19",
+      "latest": "1.3.3",
+      "latest_date": "2014-10-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.2",
+      "release_date": "2013-12-01",
+      "eol": "2014-12-10",
+      "latest": "1.2.2",
+      "latest_date": "2014-05-05",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "macos": {
+    "product": "macos",
+    "url": "https://endoflife.date/macos",
+    "cycles": [
+     {
+      "cycle": "27",
+      "release_date": "2026-09-14",
+      "eol": false,
+      "latest": "27.2.1",
+      "latest_date": "2026-11-09",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "26",
+      "release_date": "2025-09-15",
+      "eol": false,
+      "latest": "26.7.3",
+      "latest_date": "2026-11-09",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "15",
+      "release_date": "2024-09-16",
+      "eol": false,
+      "latest": "15.8.3",
+      "latest_date": "2026-11-09",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "14",
+      "release_date": "2023-09-26",
+      "eol": "2026-09-14",
+      "latest": "14.8.9",
+      "latest_date": "2026-08-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "13",
+      "release_date": "2022-10-24",
+      "eol": "2025-09-15",
+      "latest": "13.7.8",
+      "latest_date": "2025-08-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "12",
+      "release_date": "2021-10-25",
+      "eol": "2024-09-16",
+      "latest": "12.7.6",
+      "latest_date": "2024-07-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "11",
+      "release_date": "2020-11-12",
+      "eol": "2026-02-02",
+      "latest": "11.7.11",
+      "latest_date": "2026-02-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.15",
+      "release_date": "2019-10-07",
+      "eol": "2026-02-02",
+      "latest": "10.15.8",
+      "latest_date": "2026-02-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.14",
+      "release_date": "2018-09-24",
+      "eol": "2021-10-25",
+      "latest": "10.14.6",
+      "latest_date": "2019-07-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.13",
+      "release_date": "2017-09-25",
+      "eol": "2020-12-01",
+      "latest": "10.13.6",
+      "latest_date": "2018-07-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.12",
+      "release_date": "2016-09-20",
+      "eol": "2019-10-01",
+      "latest": "10.12.6",
+      "latest_date": "2017-07-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.11",
+      "release_date": "2015-09-30",
+      "eol": "2018-12-01",
+      "latest": "10.11.6",
+      "latest_date": "2016-07-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.10",
+      "release_date": "2014-10-16",
+      "eol": "2017-08-01",
+      "latest": "10.10.5",
+      "latest_date": "2015-08-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.9",
+      "release_date": "2013-10-22",
+      "eol": "2016-12-01",
+      "latest": "10.9.5",
+      "latest_date": "2014-09-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.8",
+      "release_date": "2012-07-25",
+      "eol": "2015-08-13",
+      "latest": "10.8.5",
+      "latest_date": "2013-09-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.7",
+      "release_date": "2011-07-20",
+      "eol": "2012-10-04",
+      "latest": "10.7.5",
+      "latest_date": "2012-09-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.6",
+      "release_date": "2009-08-28",
+      "eol": "2011-07-25",
+      "latest": "10.6.8",
+      "latest_date": "2011-07-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.5",
+      "release_date": "2007-10-26",
+      "eol": "2009-08-13",
+      "latest": "10.5.8",
+      "latest_date": "2009-08-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.4",
+      "release_date": "2005-04-29",
+      "eol": "2007-11-14",
+      "latest": "10.4.11",
+      "latest_date": "2007-11-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.3",
+      "release_date": "2003-10-24",
+      "eol": "2005-04-15",
+      "latest": "10.3.9",
+      "latest_date": "2005-04-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.2",
+      "release_date": "2002-08-24",
+      "eol": "2003-10-03",
+      "latest": "10.2.8",
+      "latest_date": "2003-10-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.1",
+      "release_date": "2001-09-25",
+      "eol": "2002-06-06",
+      "latest": "10.1.5",
+      "latest_date": "2002-06-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.0",
+      "release_date": "2001-03-24",
+      "eol": "2001-06-22",
+      "latest": "10.0.4",
+      "latest_date": "2001-06-22",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "nodejs": {
+    "product": "nodejs",
+    "url": "https://endoflife.date/nodejs",
+    "cycles": [
+     {
+      "cycle": "26",
+      "release_date": "2026-05-05",
+      "eol": "2029-04-30",
+      "latest": "26.15.0",
+      "latest_date": "2026-12-09",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "25",
+      "release_date": "2025-10-15",
+      "eol": "2026-06-01",
+      "latest": "25.9.0",
+      "latest_date": "2026-04-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "24",
+      "release_date": "2025-05-06",
+      "eol": "2028-04-30",
+      "latest": "24.24.0",
+      "latest_date": "2026-12-09",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "23",
+      "release_date": "2024-10-16",
+      "eol": "2025-06-01",
+      "latest": "23.11.1",
+      "latest_date": "2025-05-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "22",
+      "release_date": "2024-04-24",
+      "eol": "2027-04-30",
+      "latest": "22.24.0",
+      "latest_date": "2026-12-09",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "21",
+      "release_date": "2023-10-17",
+      "eol": "2024-06-01",
+      "latest": "21.7.3",
+      "latest_date": "2024-04-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "20",
+      "release_date": "2023-04-18",
+      "eol": "2026-04-30",
+      "latest": "20.20.2",
+      "latest_date": "2026-03-24",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "19",
+      "release_date": "2022-10-18",
+      "eol": "2023-06-01",
+      "latest": "19.9.0",
+      "latest_date": "2023-04-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "18",
+      "release_date": "2022-04-19",
+      "eol": "2025-04-30",
+      "latest": "18.20.8",
+      "latest_date": "2025-03-27",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "17",
+      "release_date": "2021-10-19",
+      "eol": "2022-06-01",
+      "latest": "17.9.1",
+      "latest_date": "2022-06-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "16",
+      "release_date": "2021-04-20",
+      "eol": "2023-09-11",
+      "latest": "16.20.2",
+      "latest_date": "2023-08-09",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "15",
+      "release_date": "2020-10-20",
+      "eol": "2021-06-01",
+      "latest": "15.14.0",
+      "latest_date": "2021-04-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "14",
+      "release_date": "2020-04-21",
+      "eol": "2023-04-30",
+      "latest": "14.21.3",
+      "latest_date": "2023-02-16",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "13",
+      "release_date": "2019-10-22",
+      "eol": "2020-06-01",
+      "latest": "13.14.0",
+      "latest_date": "2020-04-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "12",
+      "release_date": "2019-04-23",
+      "eol": "2022-04-30",
+      "latest": "12.22.12",
+      "latest_date": "2022-04-05",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "11",
+      "release_date": "2018-10-23",
+      "eol": "2019-06-30",
+      "latest": "11.15.0",
+      "latest_date": "2019-04-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10",
+      "release_date": "2018-04-24",
+      "eol": "2021-04-30",
+      "latest": "10.24.1",
+      "latest_date": "2021-04-06",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "9",
+      "release_date": "2017-10-31",
+      "eol": "2018-06-30",
+      "latest": "9.11.2",
+      "latest_date": "2018-06-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8",
+      "release_date": "2017-05-30",
+      "eol": "2019-12-31",
+      "latest": "8.17.0",
+      "latest_date": "2019-12-17",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "7",
+      "release_date": "2016-10-25",
+      "eol": "2017-06-30",
+      "latest": "7.10.1",
+      "latest_date": "2017-07-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "6",
+      "release_date": "2016-04-26",
+      "eol": "2019-04-30",
+      "latest": "6.17.1",
+      "latest_date": "2019-04-03",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "5",
+      "release_date": "2015-10-30",
+      "eol": "2016-06-30",
+      "latest": "5.12.0",
+      "latest_date": "2016-06-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4",
+      "release_date": "2015-09-09",
+      "eol": "2018-04-30",
+      "latest": "4.9.1",
+      "latest_date": "2018-03-29",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "3",
+      "release_date": "2015-08-04",
+      "eol": true,
+      "latest": "3.3.1",
+      "latest_date": "2015-09-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2",
+      "release_date": "2015-05-04",
+      "eol": true,
+      "latest": "2.5.0",
+      "latest_date": "2015-07-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1",
+      "release_date": "2015-01-20",
+      "eol": true,
+      "latest": "1.8.4",
+      "latest_date": "2015-07-09",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "openssl": {
+    "product": "openssl",
+    "url": "https://endoflife.date/openssl",
+    "cycles": [
+     {
+      "cycle": "4.1",
+      "release_date": "2026-10-23",
+      "eol": "2027-11-23",
+      "latest": "4.1.1",
+      "latest_date": "2026-12-01",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "4.0",
+      "release_date": "2026-04-14",
+      "eol": "2027-05-14",
+      "latest": "4.0.4",
+      "latest_date": "2026-12-01",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.6",
+      "release_date": "2025-10-01",
+      "eol": "2026-11-01",
+      "latest": "3.6.5",
+      "latest_date": "2026-09-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.5",
+      "release_date": "2025-04-08",
+      "eol": "2030-04-08",
+      "latest": "3.5.10",
+      "latest_date": "2026-12-01",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "3.4",
+      "release_date": "2024-10-22",
+      "eol": "2026-10-22",
+      "latest": "3.4.8",
+      "latest_date": "2026-09-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.3",
+      "release_date": "2024-04-09",
+      "eol": "2026-04-09",
+      "latest": "3.3.7",
+      "latest_date": "2026-04-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.2",
+      "release_date": "2023-11-23",
+      "eol": "2025-11-23",
+      "latest": "3.2.6",
+      "latest_date": "2025-09-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.1",
+      "release_date": "2023-03-14",
+      "eol": "2025-03-14",
+      "latest": "3.1.8",
+      "latest_date": "2025-02-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.0",
+      "release_date": "2021-09-07",
+      "eol": "2026-09-07",
+      "latest": "3.0.22",
+      "latest_date": "2026-08-25",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "1.1.1",
+      "release_date": "2018-09-11",
+      "eol": "2023-09-11",
+      "latest": "1.1.1w",
+      "latest_date": "2023-09-12",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "1.1.0",
+      "release_date": "2016-08-25",
+      "eol": "2019-09-11",
+      "latest": "1.1.0l",
+      "latest_date": "2019-09-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.0.2",
+      "release_date": "2015-01-22",
+      "eol": "2019-12-31",
+      "latest": "1.0.2u",
+      "latest_date": "2019-12-20",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "1.0.1",
+      "release_date": "2012-03-14",
+      "eol": "2016-12-31",
+      "latest": "1.0.1u",
+      "latest_date": "2016-09-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.0.0",
+      "release_date": "2010-03-29",
+      "eol": "2015-12-31",
+      "latest": "1.0.0t",
+      "latest_date": "2015-12-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "0.9.8",
+      "release_date": "2005-07-05",
+      "eol": "2015-12-31",
+      "latest": "0.9.8zh",
+      "latest_date": "2015-12-03",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "php": {
+    "product": "php",
+    "url": "https://endoflife.date/php",
+    "cycles": [
+     {
+      "cycle": "8.6",
+      "release_date": "2026-11-19",
+      "eol": "2030-12-31",
+      "latest": "8.6.0",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8.5",
+      "release_date": "2025-11-20",
+      "eol": "2029-12-31",
+      "latest": "8.5.13",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8.4",
+      "release_date": "2024-11-21",
+      "eol": "2028-12-31",
+      "latest": "8.4.28",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8.3",
+      "release_date": "2023-11-23",
+      "eol": "2027-12-31",
+      "latest": "8.3.37",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8.2",
+      "release_date": "2022-12-08",
+      "eol": "2026-12-31",
+      "latest": "8.2.36",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "8.1",
+      "release_date": "2021-11-25",
+      "eol": "2025-12-31",
+      "latest": "8.1.34",
+      "latest_date": "2025-12-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8.0",
+      "release_date": "2020-11-26",
+      "eol": "2023-11-26",
+      "latest": "8.0.30",
+      "latest_date": "2023-08-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.4",
+      "release_date": "2019-11-28",
+      "eol": "2022-11-28",
+      "latest": "7.4.33",
+      "latest_date": "2022-11-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.3",
+      "release_date": "2018-12-06",
+      "eol": "2021-12-06",
+      "latest": "7.3.33",
+      "latest_date": "2021-11-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.2",
+      "release_date": "2017-11-30",
+      "eol": "2020-11-30",
+      "latest": "7.2.34",
+      "latest_date": "2020-10-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.1",
+      "release_date": "2016-12-01",
+      "eol": "2019-12-01",
+      "latest": "7.1.33",
+      "latest_date": "2019-10-24",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.0",
+      "release_date": "2015-12-03",
+      "eol": "2019-01-10",
+      "latest": "7.0.33",
+      "latest_date": "2019-01-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.6",
+      "release_date": "2014-08-28",
+      "eol": "2018-12-31",
+      "latest": "5.6.40",
+      "latest_date": "2019-01-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.5",
+      "release_date": "2013-06-20",
+      "eol": "2016-07-21",
+      "latest": "5.5.38",
+      "latest_date": "2016-07-21",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.4",
+      "release_date": "2012-03-01",
+      "eol": "2015-09-14",
+      "latest": "5.4.45",
+      "latest_date": "2015-09-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.3",
+      "release_date": "2009-06-30",
+      "eol": "2014-08-14",
+      "latest": "5.3.29",
+      "latest_date": "2014-08-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.2",
+      "release_date": "2006-11-02",
+      "eol": "2011-01-06",
+      "latest": "5.2.17",
+      "latest_date": "2011-01-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.1",
+      "release_date": "2005-11-24",
+      "eol": "2006-08-24",
+      "latest": "5.1.6",
+      "latest_date": "2006-08-24",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.4",
+      "release_date": "2005-07-11",
+      "eol": "2008-08-07",
+      "latest": "4.4.9",
+      "latest_date": "2008-08-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.0",
+      "release_date": "2004-07-13",
+      "eol": "2005-09-05",
+      "latest": "5.0.5",
+      "latest_date": "2005-09-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.3",
+      "release_date": "2002-12-27",
+      "eol": "2005-03-31",
+      "latest": "4.3.11",
+      "latest_date": "2005-03-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.2",
+      "release_date": "2002-04-22",
+      "eol": "2002-09-06",
+      "latest": "4.2.3",
+      "latest_date": "2002-09-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.1",
+      "release_date": "2001-12-10",
+      "eol": "2002-03-12",
+      "latest": "4.1.2",
+      "latest_date": "2002-03-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.0",
+      "release_date": "2000-05-22",
+      "eol": "2001-06-23",
+      "latest": "4.0.6",
+      "latest_date": "2001-06-23",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "python": {
+    "product": "python",
+    "url": "https://endoflife.date/python",
+    "cycles": [
+     {
+      "cycle": "3.15",
+      "release_date": "2026-10-09",
+      "eol": "2031-10-31",
+      "latest": "3.15.3",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.14",
+      "release_date": "2025-10-07",
+      "eol": "2030-10-31",
+      "latest": "3.14.11",
+      "latest_date": "2026-12-08",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.13",
+      "release_date": "2024-10-07",
+      "eol": "2029-10-31",
+      "latest": "3.13.18",
+      "latest_date": "2026-10-25",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.12",
+      "release_date": "2023-10-02",
+      "eol": "2028-10-31",
+      "latest": "3.12.16",
+      "latest_date": "2026-10-25",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.11",
+      "release_date": "2022-10-24",
+      "eol": "2027-10-31",
+      "latest": "3.11.18",
+      "latest_date": "2026-10-25",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.10",
+      "release_date": "2021-10-04",
+      "eol": "2026-10-01",
+      "latest": "3.10.22",
+      "latest_date": "2026-10-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.9",
+      "release_date": "2020-10-05",
+      "eol": "2025-10-31",
+      "latest": "3.9.25",
+      "latest_date": "2025-10-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.8",
+      "release_date": "2019-10-14",
+      "eol": "2024-10-07",
+      "latest": "3.8.20",
+      "latest_date": "2024-09-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.7",
+      "release_date": "2018-06-27",
+      "eol": "2023-06-27",
+      "latest": "3.7.17",
+      "latest_date": "2023-06-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.6",
+      "release_date": "2016-12-23",
+      "eol": "2021-12-23",
+      "latest": "3.6.15",
+      "latest_date": "2021-09-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.5",
+      "release_date": "2015-09-13",
+      "eol": "2020-09-30",
+      "latest": "3.5.10",
+      "latest_date": "2020-09-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.4",
+      "release_date": "2014-03-16",
+      "eol": "2019-03-18",
+      "latest": "3.4.10",
+      "latest_date": "2019-03-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.3",
+      "release_date": "2012-09-29",
+      "eol": "2017-09-29",
+      "latest": "3.3.7",
+      "latest_date": "2017-09-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.2",
+      "release_date": "2011-02-20",
+      "eol": "2016-02-20",
+      "latest": "3.2.6",
+      "latest_date": "2014-10-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.7",
+      "release_date": "2010-07-03",
+      "eol": "2020-01-01",
+      "latest": "2.7.18",
+      "latest_date": "2020-04-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.1",
+      "release_date": "2009-06-27",
+      "eol": "2012-04-09",
+      "latest": "3.1.5",
+      "latest_date": "2012-04-06",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.0",
+      "release_date": "2008-12-03",
+      "eol": "2009-06-27",
+      "latest": "3.0.1",
+      "latest_date": "2009-02-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.6",
+      "release_date": "2008-10-01",
+      "eol": "2013-10-29",
+      "latest": "2.6.9",
+      "latest_date": "2013-10-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.5",
+      "release_date": "2006-09-19",
+      "eol": "2011-05-26",
+      "latest": "2.5.6",
+      "latest_date": "2011-05-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.4",
+      "release_date": "2004-11-30",
+      "eol": "2008-12-19",
+      "latest": "2.4.6",
+      "latest_date": "2008-12-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.3",
+      "release_date": "2003-07-29",
+      "eol": "2008-03-11",
+      "latest": "2.3.7",
+      "latest_date": "2008-03-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.2",
+      "release_date": "2001-12-21",
+      "eol": "2003-05-30",
+      "latest": "2.2.3",
+      "latest_date": "2003-05-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.1",
+      "release_date": "2001-04-17",
+      "eol": "2002-04-09",
+      "latest": "2.1.3",
+      "latest_date": "2002-04-09",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "ruby": {
+    "product": "ruby",
+    "url": "https://endoflife.date/ruby",
+    "cycles": [
+     {
+      "cycle": "4.0",
+      "release_date": "2025-12-25",
+      "eol": "2029-03-31",
+      "latest": "4.0.10",
+      "latest_date": "2026-11-18",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.4",
+      "release_date": "2024-12-24",
+      "eol": "2028-03-31",
+      "latest": "3.4.13",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.3",
+      "release_date": "2023-12-25",
+      "eol": "2027-03-31",
+      "latest": "3.3.14",
+      "latest_date": "2026-11-19",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "3.2",
+      "release_date": "2022-12-25",
+      "eol": "2026-04-01",
+      "latest": "3.2.11",
+      "latest_date": "2026-03-27",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.1",
+      "release_date": "2021-12-25",
+      "eol": "2025-03-26",
+      "latest": "3.1.7",
+      "latest_date": "2025-03-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "3.0",
+      "release_date": "2020-12-25",
+      "eol": "2024-04-23",
+      "latest": "3.0.7",
+      "latest_date": "2024-04-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.7",
+      "release_date": "2019-12-25",
+      "eol": "2023-03-31",
+      "latest": "2.7.8",
+      "latest_date": "2023-03-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.6",
+      "release_date": "2018-12-25",
+      "eol": "2022-03-31",
+      "latest": "2.6.10",
+      "latest_date": "2022-04-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.5",
+      "release_date": "2017-12-25",
+      "eol": "2021-03-31",
+      "latest": "2.5.9",
+      "latest_date": "2021-04-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.4",
+      "release_date": "2016-12-23",
+      "eol": "2020-03-31",
+      "latest": "2.4.10",
+      "latest_date": "2020-03-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.3",
+      "release_date": "2015-12-24",
+      "eol": "2019-03-31",
+      "latest": "2.3.8",
+      "latest_date": "2018-10-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.2",
+      "release_date": "2014-12-25",
+      "eol": "2018-03-31",
+      "latest": "2.2.10",
+      "latest_date": "2018-03-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.1",
+      "release_date": "2013-12-25",
+      "eol": "2017-03-31",
+      "latest": "2.1.10",
+      "latest_date": "2016-03-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "2.0.0",
+      "release_date": "2013-02-24",
+      "eol": "2016-02-24",
+      "latest": "2.0.0p648",
+      "latest_date": "2015-12-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.9.3",
+      "release_date": "2011-10-30",
+      "eol": "2015-02-23",
+      "latest": "1.9.3p551",
+      "latest_date": "2014-11-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.8",
+      "release_date": "2003-08-04",
+      "eol": "2013-06-30",
+      "latest": "1.8.7p374",
+      "latest_date": "2013-06-27",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "rust": {
+    "product": "rust",
+    "url": "https://endoflife.date/rust",
+    "cycles": [
+     {
+      "cycle": "1.100",
+      "release_date": "2026-11-12",
+      "eol": false,
+      "latest": "1.100.1",
+      "latest_date": "2026-11-27",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "1.99",
+      "release_date": "2026-10-01",
+      "eol": "2026-11-12",
+      "latest": "1.99.1",
+      "latest_date": "2026-10-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.98",
+      "release_date": "2026-08-20",
+      "eol": "2026-10-01",
+      "latest": "1.98.1",
+      "latest_date": "2026-09-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.97",
+      "release_date": "2026-07-09",
+      "eol": "2026-08-20",
+      "latest": "1.97.1",
+      "latest_date": "2026-07-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.96",
+      "release_date": "2026-05-28",
+      "eol": "2026-07-09",
+      "latest": "1.96.1",
+      "latest_date": "2026-06-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.95",
+      "release_date": "2026-04-16",
+      "eol": "2026-05-28",
+      "latest": "1.95.0",
+      "latest_date": "2026-04-16",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.94",
+      "release_date": "2026-03-06",
+      "eol": "2026-04-16",
+      "latest": "1.94.1",
+      "latest_date": "2026-03-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.93",
+      "release_date": "2026-01-22",
+      "eol": "2026-03-06",
+      "latest": "1.93.1",
+      "latest_date": "2026-02-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.92",
+      "release_date": "2025-12-11",
+      "eol": "2026-01-22",
+      "latest": "1.92.0",
+      "latest_date": "2025-12-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.91",
+      "release_date": "2025-10-30",
+      "eol": "2025-12-11",
+      "latest": "1.91.1",
+      "latest_date": "2025-11-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.90",
+      "release_date": "2025-09-18",
+      "eol": "2025-10-30",
+      "latest": "1.90.0",
+      "latest_date": "2025-09-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.89",
+      "release_date": "2025-08-07",
+      "eol": "2025-09-18",
+      "latest": "1.89.0",
+      "latest_date": "2025-08-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.88",
+      "release_date": "2025-06-26",
+      "eol": "2025-08-07",
+      "latest": "1.88.0",
+      "latest_date": "2025-06-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.87",
+      "release_date": "2025-05-15",
+      "eol": "2025-06-26",
+      "latest": "1.87.0",
+      "latest_date": "2025-05-15",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.86",
+      "release_date": "2025-04-03",
+      "eol": "2025-05-15",
+      "latest": "1.86.0",
+      "latest_date": "2025-04-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.85",
+      "release_date": "2025-02-20",
+      "eol": "2025-04-03",
+      "latest": "1.85.1",
+      "latest_date": "2025-03-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.84",
+      "release_date": "2025-01-09",
+      "eol": "2025-02-20",
+      "latest": "1.84.1",
+      "latest_date": "2025-01-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.83",
+      "release_date": "2024-11-28",
+      "eol": "2025-01-09",
+      "latest": "1.83.0",
+      "latest_date": "2024-11-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.82",
+      "release_date": "2024-10-17",
+      "eol": "2024-11-28",
+      "latest": "1.82.0",
+      "latest_date": "2024-10-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.81",
+      "release_date": "2024-09-05",
+      "eol": "2024-10-17",
+      "latest": "1.81.0",
+      "latest_date": "2024-09-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.80",
+      "release_date": "2024-07-25",
+      "eol": "2024-09-05",
+      "latest": "1.80.1",
+      "latest_date": "2024-08-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.79",
+      "release_date": "2024-06-13",
+      "eol": "2024-07-25",
+      "latest": "1.79.0",
+      "latest_date": "2024-06-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.78",
+      "release_date": "2024-05-02",
+      "eol": "2024-06-13",
+      "latest": "1.78.0",
+      "latest_date": "2024-05-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.77",
+      "release_date": "2024-03-21",
+      "eol": "2024-05-02",
+      "latest": "1.77.2",
+      "latest_date": "2024-04-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.76",
+      "release_date": "2024-02-08",
+      "eol": "2024-03-21",
+      "latest": "1.76.0",
+      "latest_date": "2024-02-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.75",
+      "release_date": "2023-12-28",
+      "eol": "2024-02-08",
+      "latest": "1.75.0",
+      "latest_date": "2023-12-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.74",
+      "release_date": "2023-11-16",
+      "eol": "2023-12-28",
+      "latest": "1.74.1",
+      "latest_date": "2023-12-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.73",
+      "release_date": "2023-10-05",
+      "eol": "2023-11-17",
+      "latest": "1.73.0",
+      "latest_date": "2023-10-05",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.72",
+      "release_date": "2023-08-24",
+      "eol": "2023-10-06",
+      "latest": "1.72.1",
+      "latest_date": "2023-09-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.71",
+      "release_date": "2023-07-13",
+      "eol": "2023-08-25",
+      "latest": "1.71.1",
+      "latest_date": "2023-08-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.70",
+      "release_date": "2023-06-01",
+      "eol": "2023-07-14",
+      "latest": "1.70.0",
+      "latest_date": "2023-06-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.69",
+      "release_date": "2023-04-20",
+      "eol": "2023-06-02",
+      "latest": "1.69.0",
+      "latest_date": "2023-04-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.68",
+      "release_date": "2023-03-09",
+      "eol": "2023-04-21",
+      "latest": "1.68.2",
+      "latest_date": "2023-03-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.67",
+      "release_date": "2023-01-26",
+      "eol": "2023-03-10",
+      "latest": "1.67.1",
+      "latest_date": "2023-02-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.66",
+      "release_date": "2022-12-15",
+      "eol": "2023-01-27",
+      "latest": "1.66.1",
+      "latest_date": "2023-01-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.65",
+      "release_date": "2022-11-03",
+      "eol": "2022-12-16",
+      "latest": "1.65.0",
+      "latest_date": "2022-11-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.64",
+      "release_date": "2022-09-22",
+      "eol": "2022-11-04",
+      "latest": "1.64.0",
+      "latest_date": "2022-09-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.63",
+      "release_date": "2022-08-11",
+      "eol": "2022-09-23",
+      "latest": "1.63.0",
+      "latest_date": "2022-08-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.62",
+      "release_date": "2022-06-30",
+      "eol": "2022-09-12",
+      "latest": "1.62.1",
+      "latest_date": "2022-07-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.61",
+      "release_date": "2022-05-19",
+      "eol": "2022-07-01",
+      "latest": "1.61.0",
+      "latest_date": "2022-05-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.60",
+      "release_date": "2022-04-07",
+      "eol": "2022-05-20",
+      "latest": "1.60.0",
+      "latest_date": "2022-04-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.59",
+      "release_date": "2022-02-24",
+      "eol": "2022-04-08",
+      "latest": "1.59.0",
+      "latest_date": "2022-02-24",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.58",
+      "release_date": "2022-01-13",
+      "eol": "2022-02-25",
+      "latest": "1.58.1",
+      "latest_date": "2022-01-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.57",
+      "release_date": "2021-12-02",
+      "eol": "2022-01-14",
+      "latest": "1.57.0",
+      "latest_date": "2021-12-02",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.56",
+      "release_date": "2021-10-21",
+      "eol": "2021-12-03",
+      "latest": "1.56.1",
+      "latest_date": "2021-11-01",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.55",
+      "release_date": "2021-09-09",
+      "eol": "2021-10-22",
+      "latest": "1.55.0",
+      "latest_date": "2021-09-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.54",
+      "release_date": "2021-07-29",
+      "eol": "2021-09-10",
+      "latest": "1.54.0",
+      "latest_date": "2021-07-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.53",
+      "release_date": "2021-06-17",
+      "eol": "2021-07-30",
+      "latest": "1.53.0",
+      "latest_date": "2021-06-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.52",
+      "release_date": "2021-05-06",
+      "eol": "2021-06-18",
+      "latest": "1.52.1",
+      "latest_date": "2021-05-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.51",
+      "release_date": "2021-03-25",
+      "eol": "2021-05-07",
+      "latest": "1.51.0",
+      "latest_date": "2021-03-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.50",
+      "release_date": "2021-02-11",
+      "eol": "2021-03-26",
+      "latest": "1.50.0",
+      "latest_date": "2021-02-11",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.49",
+      "release_date": "2020-12-31",
+      "eol": "2021-02-12",
+      "latest": "1.49.0",
+      "latest_date": "2020-12-31",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.48",
+      "release_date": "2020-11-19",
+      "eol": "2021-01-01",
+      "latest": "1.48.0",
+      "latest_date": "2020-11-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.47",
+      "release_date": "2020-10-08",
+      "eol": "2020-11-20",
+      "latest": "1.47.0",
+      "latest_date": "2020-10-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.46",
+      "release_date": "2020-08-27",
+      "eol": "2020-10-08",
+      "latest": "1.46.0",
+      "latest_date": "2020-08-27",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.45",
+      "release_date": "2020-07-16",
+      "eol": "2020-08-28",
+      "latest": "1.45.2",
+      "latest_date": "2020-08-03",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.44",
+      "release_date": "2020-06-04",
+      "eol": "2020-07-17",
+      "latest": "1.44.1",
+      "latest_date": "2020-06-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.43",
+      "release_date": "2020-04-23",
+      "eol": "2020-06-05",
+      "latest": "1.43.1",
+      "latest_date": "2020-05-07",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.42",
+      "release_date": "2020-03-12",
+      "eol": "2020-04-24",
+      "latest": "1.42.0",
+      "latest_date": "2020-03-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "1.41",
+      "release_date": "2020-01-30",
+      "eol": "2020-03-13",
+      "latest": "1.41.1",
+      "latest_date": "2020-02-27",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   },
+   "ubuntu": {
+    "product": "ubuntu",
+    "url": "https://endoflife.date/ubuntu",
+    "cycles": [
+     {
+      "cycle": "26.10",
+      "release_date": "2026-10-15",
+      "eol": "2027-07-15",
+      "latest": "26.10",
+      "latest_date": "2026-10-15",
+      "lts": false,
+      "maintained": true
+     },
+     {
+      "cycle": "26.04",
+      "release_date": "2026-04-23",
+      "eol": "2031-05-29",
+      "latest": "26.04.1",
+      "latest_date": "2026-08-27",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "25.10",
+      "release_date": "2025-10-09",
+      "eol": "2026-07-09",
+      "latest": "25.10",
+      "latest_date": "2025-10-09",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "25.04",
+      "release_date": "2025-04-17",
+      "eol": "2026-01-15",
+      "latest": "25.04",
+      "latest_date": "2025-04-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "24.10",
+      "release_date": "2024-10-10",
+      "eol": "2025-07-10",
+      "latest": "24.10",
+      "latest_date": "2024-10-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "24.04",
+      "release_date": "2024-04-25",
+      "eol": "2029-05-31",
+      "latest": "24.04.5",
+      "latest_date": "2026-09-10",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "23.10",
+      "release_date": "2023-10-12",
+      "eol": "2024-07-12",
+      "latest": "23.10",
+      "latest_date": "2023-10-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "23.04",
+      "release_date": "2023-04-20",
+      "eol": "2024-01-20",
+      "latest": "23.04",
+      "latest_date": "2023-04-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "22.10",
+      "release_date": "2022-10-20",
+      "eol": "2023-07-20",
+      "latest": "22.10",
+      "latest_date": "2022-10-20",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "22.04",
+      "release_date": "2022-04-21",
+      "eol": "2027-06-01",
+      "latest": "22.04.5",
+      "latest_date": "2024-09-12",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "21.10",
+      "release_date": "2021-10-14",
+      "eol": "2022-07-14",
+      "latest": "21.10",
+      "latest_date": "2021-10-14",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "21.04",
+      "release_date": "2021-04-22",
+      "eol": "2022-01-20",
+      "latest": "21.04",
+      "latest_date": "2021-04-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "20.10",
+      "release_date": "2020-10-22",
+      "eol": "2021-07-22",
+      "latest": "20.10",
+      "latest_date": "2020-10-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "20.04",
+      "release_date": "2020-04-23",
+      "eol": "2025-05-31",
+      "latest": "20.04.6",
+      "latest_date": "2023-03-23",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "19.10",
+      "release_date": "2019-10-17",
+      "eol": "2020-07-06",
+      "latest": "19.10",
+      "latest_date": "2019-10-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "19.04",
+      "release_date": "2019-04-18",
+      "eol": "2020-01-23",
+      "latest": "19.04",
+      "latest_date": "2019-04-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "18.10",
+      "release_date": "2018-10-18",
+      "eol": "2019-07-18",
+      "latest": "18.10",
+      "latest_date": "2018-10-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "18.04",
+      "release_date": "2018-04-26",
+      "eol": "2023-05-31",
+      "latest": "18.04.6",
+      "latest_date": "2021-09-17",
+      "lts": true,
+      "maintained": true
+     },
+     {
+      "cycle": "17.10",
+      "release_date": "2017-10-19",
+      "eol": "2018-07-19",
+      "latest": "17.10",
+      "latest_date": "2017-10-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "17.04",
+      "release_date": "2017-04-13",
+      "eol": "2018-01-13",
+      "latest": "17.04",
+      "latest_date": "2017-04-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "16.10",
+      "release_date": "2016-10-13",
+      "eol": "2017-07-20",
+      "latest": "16.10",
+      "latest_date": "2016-10-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "16.04",
+      "release_date": "2016-04-21",
+      "eol": "2021-04-02",
+      "latest": "16.04.7",
+      "latest_date": "2020-08-13",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "15.10",
+      "release_date": "2015-10-22",
+      "eol": "2016-07-28",
+      "latest": "15.10",
+      "latest_date": "2015-10-22",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "15.04",
+      "release_date": "2015-04-23",
+      "eol": "2016-02-04",
+      "latest": "15.04",
+      "latest_date": "2015-04-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "14.10",
+      "release_date": "2014-10-23",
+      "eol": "2015-07-23",
+      "latest": "14.10",
+      "latest_date": "2014-10-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "14.04",
+      "release_date": "2014-04-17",
+      "eol": "2019-04-02",
+      "latest": "14.04.6",
+      "latest_date": "2019-03-07",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "13.10",
+      "release_date": "2013-10-17",
+      "eol": "2014-07-17",
+      "latest": "13.10",
+      "latest_date": "2013-10-17",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "13.04",
+      "release_date": "2013-04-25",
+      "eol": "2014-01-27",
+      "latest": "13.04",
+      "latest_date": "2013-04-25",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "12.10",
+      "release_date": "2012-10-18",
+      "eol": "2014-05-16",
+      "latest": "12.10",
+      "latest_date": "2012-10-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "12.04",
+      "release_date": "2012-04-26",
+      "eol": "2017-04-28",
+      "latest": "12.04.5",
+      "latest_date": "2014-08-07",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "11.10",
+      "release_date": "2011-10-13",
+      "eol": "2013-05-09",
+      "latest": "11.10",
+      "latest_date": "2011-10-13",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "11.04",
+      "release_date": "2011-04-28",
+      "eol": "2012-10-28",
+      "latest": "11.04",
+      "latest_date": "2011-04-28",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.10",
+      "release_date": "2010-10-10",
+      "eol": "2012-04-10",
+      "latest": "10.10",
+      "latest_date": "2010-10-10",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "10.04",
+      "release_date": "2010-04-29",
+      "eol": "2013-05-09",
+      "latest": "10.04.4",
+      "latest_date": "2012-02-16",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "9.10",
+      "release_date": "2009-10-29",
+      "eol": "2011-04-30",
+      "latest": "9.10",
+      "latest_date": "2009-10-29",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "9.04",
+      "release_date": "2009-04-23",
+      "eol": "2010-10-23",
+      "latest": "9.04",
+      "latest_date": "2009-04-23",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8.10",
+      "release_date": "2008-10-30",
+      "eol": "2010-04-30",
+      "latest": "8.10",
+      "latest_date": "2008-10-30",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "8.04",
+      "release_date": "2008-04-24",
+      "eol": "2013-05-09",
+      "latest": "8.04.4",
+      "latest_date": "2010-01-28",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "7.10",
+      "release_date": "2007-10-18",
+      "eol": "2009-04-18",
+      "latest": "7.10",
+      "latest_date": "2007-10-18",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "7.04",
+      "release_date": "2007-04-19",
+      "eol": "2008-10-19",
+      "latest": "7.04",
+      "latest_date": "2007-04-19",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "6.10",
+      "release_date": "2006-10-26",
+      "eol": "2008-04-26",
+      "latest": "6.10",
+      "latest_date": "2006-10-26",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "6.06",
+      "release_date": "2006-06-01",
+      "eol": "2011-06-01",
+      "latest": "6.06.2",
+      "latest_date": "2008-01-21",
+      "lts": true,
+      "maintained": false
+     },
+     {
+      "cycle": "5.10",
+      "release_date": "2005-10-12",
+      "eol": "2007-04-13",
+      "latest": "5.10",
+      "latest_date": "2005-10-12",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "5.04",
+      "release_date": "2005-04-08",
+      "eol": "2006-10-31",
+      "latest": "5.04",
+      "latest_date": "2005-04-08",
+      "lts": false,
+      "maintained": false
+     },
+     {
+      "cycle": "4.10",
+      "release_date": "2004-10-26",
+      "eol": "2006-04-30",
+      "latest": "4.10",
+      "latest_date": "2004-10-26",
+      "lts": false,
+      "maintained": false
+     }
+    ]
+   }
+  }
+ }
+}
