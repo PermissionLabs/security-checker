@@ -26,3 +26,6 @@ entries:
   - url: https://x.com/ruin3196/status/2132498616979988589
     ids: [CVE-2026-142748, CVE-2026-145705]
     added: 2026-12-15
+  - url: https://x.com/nodejs/status/2133636197192810696
+    ids: [CVE-2026-143945]
+    added: 2026-12-18
