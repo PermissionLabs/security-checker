@@ -29,3 +29,6 @@ entries:
   - url: https://x.com/nodejs/status/2133636197192810696
     ids: [CVE-2026-143945]
     added: 2026-12-18
+  - url: https://x.com/CFchangelog/status/2134416121818231120
+    ids: [CVE-2026-143945]
+    added: 2026-12-20
