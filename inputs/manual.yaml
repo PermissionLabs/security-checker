@@ -32,3 +32,9 @@ entries:
   - url: https://x.com/CFchangelog/status/2134416121818231120
     ids: [CVE-2026-143945]
     added: 2026-12-20
+  - url: https://www.cve.org/CVERecord?id=CVE-2026-138002
+    ids: [CVE-2026-138002]
+    added: 2026-12-22
+  - url: https://github.com/nestybox/sysbox-runc/security/advisories/GHSA-29f3-v999-h2q5
+    ids: [GHSA-29f3-v999-h2q5]
+    added: 2026-12-22
