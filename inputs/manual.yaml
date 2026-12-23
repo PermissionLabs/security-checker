@@ -38,3 +38,6 @@ entries:
   - url: https://github.com/nestybox/sysbox-runc/security/advisories/GHSA-29f3-v999-h2q5
     ids: [GHSA-29f3-v999-h2q5]
     added: 2026-12-22
+  - url: https://x.com/TheHackersNews/status/2135431097999876389
+    ids: [GHSA-h42g-x9f9-rgvr]
+    added: 2026-12-23
