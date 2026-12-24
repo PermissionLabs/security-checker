@@ -41,3 +41,6 @@ entries:
   - url: https://x.com/TheHackersNews/status/2135431097999876389
     ids: [GHSA-h42g-x9f9-rgvr]
     added: 2026-12-23
+  - url: https://x.com/bitmosa2100/status/2135862761540481215
+    ids: [CVE-2026-114015, CVE-2026-145459, CVE-2026-145443]
+    added: 2026-12-24
