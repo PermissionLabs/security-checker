@@ -44,3 +44,9 @@ entries:
   - url: https://x.com/bitmosa2100/status/2135862761540481215
     ids: [CVE-2026-114015, CVE-2026-145459, CVE-2026-145443]
     added: 2026-12-24
+  - url: https://x.com/cvedotnow/status/2136210836242763845
+    ids: [CVE-2026-159562]
+    added: 2026-12-25
+  - url: https://x.com/h4x0r_dz/status/2136138467025543514
+    ids: [CVE-2026-114015]
+    added: 2026-12-25
