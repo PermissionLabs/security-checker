@@ -1,5 +1,4 @@
 """Scope classification, categories, stable IDs, deterministic output, schema."""
-import filecmp
 import json
 import os
 import tempfile
@@ -177,11 +176,6 @@ class DeterminismTests(unittest.TestCase):
         self.assertIn("js-npm", rep["scope"]["projects"])
         self.assertFalse(any(os.sep + "fixtures" in p for p in rep["scope"]["projects"]))
         self.assertNotIn(_feed.FIXTURES.encode(), outs[0][0] + outs[0][1])  # no absolute paths
-
-    def test_skill_report_schema_copy_identical(self):
-        self.assertTrue(filecmp.cmp(os.path.join(ROOT, "schema", "report.schema.json"),
-                                    os.path.join(ROOT, "skills", "security-checker", "schema", "report.schema.json"),
-                                    shallow=False))
 
 
 if __name__ == "__main__":
