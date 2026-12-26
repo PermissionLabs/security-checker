@@ -1,10 +1,10 @@
 import copy
-import filecmp
 import glob
 import json
 import os
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 
 from _path import ROOT  # noqa: F401
 
@@ -13,6 +13,7 @@ from collector.model import attach_templates, compute_priority, make_affected, n
 from collector.run import NOTICE, load_schema
 
 NOW = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+EXPECTED_SCHEMAS = {"config.schema.json", "feed.schema.json", "report.schema.json"}
 
 
 def sample_item():
@@ -93,9 +94,24 @@ class SchemaTests(unittest.TestCase):
                 self.assertEqual(validate(json.load(fh), self.schema), [], p)
 
     def test_skill_schema_copy_identical(self):
-        self.assertTrue(filecmp.cmp(os.path.join(ROOT, "schema", "feed.schema.json"),
-                                    os.path.join(ROOT, "skills", "security-checker", "schema", "feed.schema.json"),
-                                    shallow=False))
+        source = Path(ROOT) / "schema"
+        bundled = Path(ROOT) / "skills" / "security-checker" / "schema"
+
+        def schemas(directory):
+            self.assertFalse(directory.is_symlink(), directory)
+            return {path.relative_to(directory).as_posix() for path in directory.rglob("*.schema.json")}
+
+        names = schemas(source)
+        self.assertLessEqual(EXPECTED_SCHEMAS, names)
+        self.assertEqual(names, schemas(bundled))
+        for name in sorted(names):
+            with self.subTest(schema=name):
+                original, packaged = source / name, bundled / name
+                for path in (original, packaged):
+                    self.assertFalse(path.is_symlink(), path)
+                data = original.read_bytes()
+                self.assertIsInstance(json.loads(data.decode("utf-8")), dict)
+                self.assertEqual(data, packaged.read_bytes())
 
 
 if __name__ == "__main__":

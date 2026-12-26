@@ -181,12 +181,6 @@ class ConfigValidationTests(Base):
             configlib.load(self.state)
         self.assertEqual(self.setup("--list")[0], 2)
 
-    def test_schema_copies_identical(self):
-        import filecmp
-        self.assertTrue(filecmp.cmp(os.path.join(_feed.ROOT, "schema", "config.schema.json"),
-                                    os.path.join(_feed.ROOT, "skills", "security-checker", "schema", "config.schema.json"),
-                                    shallow=False))
-
 
 # --------------------------------------------------------------------------
 # setup.py --discover
