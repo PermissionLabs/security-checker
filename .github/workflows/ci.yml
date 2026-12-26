@@ -60,6 +60,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_schema.py' -v
       - name: Test local folder copies with temporary files
         run: python -m unittest discover -s tests -p 'test_copy_folder.py' -v
+      - name: Test Markdown text formatting
+        run: python -m unittest discover -s tests -p 'test_markdown_text.py' -v
 
   gitleaks:
     runs-on: ubuntu-24.04

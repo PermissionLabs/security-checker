@@ -10,20 +10,21 @@ collector/            collector (python3 -m collector run|validate|release)
                       vendor.py (Chrome, Apple GDMF, Node.js), news.py (discovery signals)
                       runtimes.py (endoflife.date: runtime/OS/browser release lines, EOL, latest patch)
   manual.py           reads inputs/manual.yaml (URLs added by people)
-schema/               feed.schema.json (feed and advisories.json), report.schema.json (the skill's report.json)
+schema/               feed.schema.json, report.schema.json, config.schema.json
 feed/                 daily feeds (committed)
 inputs/manual.yaml    URLs and IDs found by people (no post text)
 skills/security-checker/
   SKILL.md            shared skill definition (Agent Skills format)
-  scripts/            fetch_verify.py, local_check.py
-  scripts/checklib/   versions, templates, jsonschema_lite, machine (machine inventory), lockfiles (project parsers),
+  scripts/            setup.py, fetch_verify.py, local_check.py
+  scripts/checklib/   config, versions, templates, jsonschema_lite, machine (machine inventory), lockfiles (project parsers),
                       feedcache (verified feed cache), evaluate (matching, categories, stable IDs), history (change tracking),
-                      report (report.json/report.md), osv_online (opt-in), paths (state folder)
+                      report (report.json/report.md), markdown_text (display escaping),
+                      osv_online (opt-in), paths (state folder)
   data/               crypto_packages.json (crypto library list)
   schema/             copies of the schemas for the skill (a test checks they match the originals)
-scripts/              leak_check.py, hooks/pre-commit
-tests/                unittest + fixtures/projects (fake package names)
-docs/sources.md       endpoint, license and reuse level per source
+scripts/              copy_folder.py (preview, staged copy and backup), leak_check.py, hooks/pre-commit
+tests/                unittest, including temporary folder copies and plain text, plus fixtures/projects
+docs/                 maintainers.md, sources.md, x-discovery.md
 ```
 
 ## Feed format
@@ -111,6 +112,7 @@ GitHub can fail while publishing (e.g. HTTP 5xx). `release-prep.yml` therefore p
 ## CI
 
 - `ci.yml`: unit tests, feed schema validation, leak check, gitleaks (pinned `go install`).
+- The `schema-compat` job also runs the folder copy and Markdown text tests on Ubuntu and macOS.
 - Daily collection runs on the maintainer's machine (`python3 -m collector run`), and the feed lands on `main` through a reviewed pull request. There is no scheduled collector in CI.
 - `release-prep.yml`: runs when a feed lands on `main` (or by hand). Tests → choose tag → build assets → `actions/attest` → publish the release → confirm it is immutable. Permissions: `contents: write`, `id-token: write`, `attestations: write`. It collects nothing.
 - Every action is pinned to a commit SHA, and the default workflow permissions are `{}`.

@@ -1,5 +1,6 @@
 """Preview or replace a local folder, keeping the previous tree for recovery."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -75,6 +76,7 @@ def publish(staged, target, original):
         discard_empty_backup(backup.parent)
         raise
     print(f"Backup: {backup}", flush=True)
+    return backup
 
 
 def copy_folder(source, target, marker, *, apply=False):
@@ -112,13 +114,14 @@ def copy_folder(source, target, marker, *, apply=False):
         staged = Path(work.name) / target.name
         shutil.copytree(source, staged, symlinks=True)
         check_tree(staged, marker)
-        publish(staged, target, original)
+        backup = publish(staged, target, original)
     finally:
         try:
             work.cleanup()
         except OSError as error:
             print(f"Could not remove staging directory {work.name}: {error}", file=sys.stderr)
     print(f"Copied: {target}")
+    return backup
 
 
 def main():
@@ -127,11 +130,18 @@ def main():
     parser.add_argument("target", type=Path)
     parser.add_argument("--marker", required=True, help="file required in both folder roots")
     parser.add_argument("--apply", action="store_true", help="write changes after previewing")
+    parser.add_argument("--record-version", metavar="VERSION",
+                        help="print a JSON receipt with this source version after a successful copy")
     args = parser.parse_args()
+    if args.record_version is not None and (not args.apply or not args.record_version.strip()):
+        parser.error("--record-version needs --apply and a nonempty version")
     try:
-        copy_folder(args.source, args.target, args.marker, apply=args.apply)
+        backup = copy_folder(args.source, args.target, args.marker, apply=args.apply)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Copy failed: {error}\n")
+    if args.record_version is not None:
+        print(json.dumps({"version": args.record_version, "installed": str(args.target),
+                          "backup": str(backup) if backup else None}))
 
 
 if __name__ == "__main__":

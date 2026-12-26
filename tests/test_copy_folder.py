@@ -1,6 +1,7 @@
 """Local text fixtures only. No installed folders or application imports."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -44,9 +45,38 @@ class CopyFolderTests(unittest.TestCase):
         preview = subprocess.check_output(cmd, text=True)
         self.assertIn(str(self.target), preview)
         self.assertFalse(self.base.exists())
-        subprocess.check_output([*cmd, "--apply"], text=True)
+        copied = subprocess.check_output([*cmd, "--apply"], text=True)
+        self.assertEqual(copied.splitlines()[-1], f"Copied: {self.target}")
         self.assertEqual((self.target / "index.txt").read_text(), "new")
         self.assertFalse(self.backups())
+
+    def test_optional_receipts_follow_each_successful_copy(self):
+        def receipt(source, version):
+            cmd = [sys.executable, "-B", copy_folder.__file__, source, self.target,
+                   "--marker", "index.txt", "--apply", "--record-version", version]
+            return json.loads(subprocess.check_output(cmd, text=True).splitlines()[-1])
+
+        first = receipt(self.source, "one")
+        self.assertEqual(first, {"version": "one", "installed": str(self.target), "backup": None})
+        (self.source / "index.txt").write_text("updated")
+        second = receipt(self.source, "two")
+        backup, = self.backups()
+        self.assertEqual(second, {"version": "two", "installed": str(self.target), "backup": str(backup)})
+        restored = receipt(backup, first["version"])
+        self.assertEqual(restored["version"], "one")
+        self.assertEqual((self.target / "index.txt").read_text(), "new")
+        self.assertEqual((Path(restored["backup"]) / "index.txt").read_text(), "updated")
+        self.assertTrue(backup.exists())
+
+    def test_no_receipt_for_preview_or_error(self):
+        cmd = [sys.executable, "-B", copy_folder.__file__, self.source, self.target, "--marker", "index.txt"]
+        for flags in (["--record-version", "one"], ["--apply", "--record-version", " "],
+                      ["--apply", "--record-version", "one", "--marker", "missing.txt"]):
+            with self.subTest(flags=flags):
+                result = subprocess.run([*cmd, *flags], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertFalse(self.base.exists())
 
     def test_replace_retry_and_restore(self):
         self.previous()
