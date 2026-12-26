@@ -36,12 +36,12 @@ You are installing the `security-checker` skill for the user. Follow these steps
    ```sh
    COPY="$SRC/scripts/copy_folder.py"
    FROM="$SRC/skills/security-checker"
-   git -C "$SRC" status --short -- skills/security-checker
+   git -C "$SRC" status --short --ignored --untracked-files=all -- skills/security-checker
    VERSION=$(git -C "$SRC" rev-parse HEAD)
    python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md
    ```
 
-   The preview writes nothing. Stop on any error, local changes in the source or unexpected paths. Check the destination and, on updates, the backup parent beside `skills/`. They must share a filesystem. Never clear a folder to pass a check.
+   The preview writes nothing. Stop on any error, unexpected paths or any output from `git status`. Even ignored and untracked files would be copied. The parent of `skills/` holds staging and backup folders and must share a filesystem with `skills/` and the destination, including on first install. Never clear a folder to pass a check.
 
    **Apply** only after a successful preview. Pause other writers until the copy finishes.
 
@@ -61,7 +61,20 @@ You are installing the `security-checker` skill for the user. Follow these steps
 
    **On failure, stop.** Staging leaves the old folder in place. If replacement fails with no destination, the helper tries to move the backup back. After an interruption, inspect both the destination and the printed move path before retrying.
 
-   **Restore a missing folder or undo an update.** Keep `COPY` and `DEST`. Set `FROM` to the exact saved `backup` path and `VERSION` to the *preceding* receipt’s version for that destination (or `unknown` if unavailable). Repeat only the preview and apply commands above, checking the preview first. This preserves the chosen backup and backs up any current copy separately. State is unchanged. Continue with step 4 before removing any obsolete backups.
+   **Restore a missing folder or undo an update.** Keep `COPY` and `DEST`. Decode JSON paths with a JSON reader before using them in the shell. Select a backup and version for this destination.
+
+   - To undo a successful update, set `FROM` to its decoded `backup` path. Set `VERSION` to the version on the receipt immediately before the one naming that backup. For example, the backup named in the v2 receipt holds v1 even if you have since installed v3.
+   - If a failed or interrupted copy moved the previous folder and left the destination missing with no new receipt, set `FROM` to the surviving folder at the printed move path. Use the last successful version before that attempt.
+   - Set `VERSION=unknown` if the history is incomplete or the version is uncertain.
+
+   Run only these two commands, one at a time. Check the preview before applying. Keep your chosen `FROM` and `VERSION` throughout.
+
+   ```sh
+   python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md
+   python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md --apply --record-version "$VERSION"
+   ```
+
+   Save the new receipt. The copy preserves the chosen backup and backs up any current copy separately. State is unchanged. Continue with step 4 before removing any obsolete backups.
 
 4. **Fill the local cache once.** This downloads and verifies the last 90 days of signed releases:
    ```sh

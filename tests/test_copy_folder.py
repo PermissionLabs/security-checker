@@ -51,6 +51,9 @@ class CopyFolderTests(unittest.TestCase):
         self.assertFalse(self.backups())
 
     def test_optional_receipts_follow_each_successful_copy(self):
+        self.base = self.root / "로컬 files"
+        self.target = self.base / "folders" / self.source.name
+
         def receipt(source, version):
             cmd = [sys.executable, "-B", copy_folder.__file__, source, self.target,
                    "--marker", "index.txt", "--apply", "--record-version", version]
@@ -62,15 +65,33 @@ class CopyFolderTests(unittest.TestCase):
         second = receipt(self.source, "two")
         backup, = self.backups()
         self.assertEqual(second, {"version": "two", "installed": str(self.target), "backup": str(backup)})
-        restored = receipt(backup, first["version"])
+        (self.source / "index.txt").write_text("latest")
+        third = receipt(self.source, "버전 3")
+        self.assertEqual(third["version"], "버전 3")
+        self.assertEqual((Path(third["backup"]) / "index.txt").read_text(), "updated")
+        restored = receipt(Path(second["backup"]), first["version"])
         self.assertEqual(restored["version"], "one")
         self.assertEqual((self.target / "index.txt").read_text(), "new")
-        self.assertEqual((Path(restored["backup"]) / "index.txt").read_text(), "updated")
+        self.assertEqual((Path(restored["backup"]) / "index.txt").read_text(), "latest")
         self.assertTrue(backup.exists())
+
+    def test_no_receipt_when_publish_fails(self):
+        self.previous()
+        argv = ["copy_folder", str(self.source), str(self.target), "--marker", "index.txt",
+                "--apply", "--record-version", "v2"]
+        with (patch.object(sys, "argv", argv), redirect_stderr(StringIO()),
+              patch.object(copy_folder, "publish", side_effect=OSError("copy interrupted")),
+              self.assertRaises(SystemExit) as error):
+            copy_folder.main()
+        self.assertEqual(error.exception.code, 1)
+        self.assertNotIn('"installed"', self.log.getvalue())
+        self.assert_previous(self.target)
 
     def test_no_receipt_for_preview_or_error(self):
         cmd = [sys.executable, "-B", copy_folder.__file__, self.source, self.target, "--marker", "index.txt"]
         for flags in (["--record-version", "one"], ["--apply", "--record-version", " "],
+                      ["--apply", "--record-version", " v1"], ["--apply", "--record-version", "v1 "],
+                      ["--apply", "--record-version", "v1\nv2"], ["--apply", "--record-version", "v\t1"],
                       ["--apply", "--record-version", "one", "--marker", "missing.txt"]):
             with self.subTest(flags=flags):
                 result = subprocess.run([*cmd, *flags], capture_output=True, text=True)

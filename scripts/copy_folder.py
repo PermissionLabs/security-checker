@@ -133,14 +133,18 @@ def main():
     parser.add_argument("--record-version", metavar="VERSION",
                         help="print a JSON receipt with this source version after a successful copy")
     args = parser.parse_args()
-    if args.record_version is not None and (not args.apply or not args.record_version.strip()):
-        parser.error("--record-version needs --apply and a nonempty version")
+    version = args.record_version
+    if version is not None:
+        if not args.apply:
+            parser.error("--record-version needs --apply")
+        if not version or version != version.strip() or not version.isprintable():
+            parser.error("version must be printable, nonempty and free of surrounding whitespace")
     try:
         backup = copy_folder(args.source, args.target, args.marker, apply=args.apply)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Copy failed: {error}\n")
-    if args.record_version is not None:
-        print(json.dumps({"version": args.record_version, "installed": str(args.target),
+    if version is not None:
+        print(json.dumps({"version": version, "installed": str(args.target),
                           "backup": str(backup) if backup else None}))
 
 
