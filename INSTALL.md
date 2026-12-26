@@ -10,15 +10,37 @@ You are installing the `security-checker` skill for the user. Follow these steps
    if [ -d "$SRC/.git" ]; then git -C "$SRC" pull --ff-only; else git clone --depth 1 https://github.com/PermissionLabs/security-checker.git "$SRC"; fi
    ```
 
-3. **Copy the skill folder into the place your tool reads.** Pick the row for the agent you are. If the user uses more than one of these tools, install it for each one.
+   Stop if the clone or pull fails. Keep the shell variables set through the preview and copy. If your tool starts a new shell, repeat the assignments first.
 
-   | Agent | Command |
+3. **Preview the folder copy.** Set `DEST` from the table. Repeat for each tool the user wants to update.
+
+   | Agent | Destination |
    |---|---|
-   | Claude Code | `mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/security-checker && cp -R "$SRC/skills/security-checker" ~/.claude/skills/` |
-   | Codex | `mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/security-checker && cp -R "$SRC/skills/security-checker" ~/.agents/skills/` |
-   | Antigravity | `mkdir -p ~/.gemini/config/skills && rm -rf ~/.gemini/config/skills/security-checker && cp -R "$SRC/skills/security-checker" ~/.gemini/config/skills/` |
+   | Claude Code | `DEST="$HOME/.claude/skills/security-checker"` |
+   | Codex | `DEST="$HOME/.agents/skills/security-checker"` |
+   | Antigravity | `DEST="$HOME/.gemini/config/skills/security-checker"` |
 
-   If the user wants the skill for one project only, use `<project>/.claude/skills/` (Claude Code) or `<project>/.agents/skills/` (Codex, Antigravity) instead.
+   For one project only, replace `$HOME` with its absolute directory and use the Claude Code row for Claude Code or the Codex row for Codex and Antigravity. Keep the quotes around paths with spaces.
+
+   ```sh
+   COPY="$SRC/scripts/copy_folder.py"
+   FROM="$SRC/skills/security-checker"
+   python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md
+   ```
+
+   The preview writes nothing. Check the printed source and destination. Updates also show the backup parent. Use separate absolute paths without `..`, symlinks or special files. The source and any existing destination must each contain a regular `SKILL.md`. If the paths are wrong or a check fails, stop and correct the paths. On macOS or Linux, use `pwd -P` to confirm the physical directory if a parent is a link. Never clear a folder to make the check pass.
+
+   **Apply the copy** only after a successful preview. Pause other writers during the copy. The destination and the directory above `skills/` must be on the same filesystem.
+
+   ```sh
+   python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md --apply
+   ```
+
+   The helper stages a fresh copy first. On updates it moves the entire old folder, including hidden files and local edits, to a unique backup beside `skills/` (for example, `$HOME/.agents/.backup-<id>/security-checker`). Save the printed `Backup` path. Local edits stay in the backup and are not merged into the new copy. Each retry keeps earlier backups. Project backups may appear as untracked files. Keep them out of commits. Once step 4 succeeds and local edits have been recovered, the user can remove obsolete backups individually.
+
+   **On failure, stop.** A failed staging copy leaves the old folder in place. If the final rename fails and the destination is absent, the helper tries to restore the old folder. After an interruption, check both paths before retrying. If an unexpected folder appeared, inspect it before proceeding.
+
+   **To restore a missing folder or undo an update**, set `FROM` to the exact saved backup path. Keep `DEST` and `COPY` unchanged. Repeat only the two `python3` lines above, first the preview and then the copy. This keeps the backup and saves any current version separately. A folder restore does not restore separate state or replace the verification in step 4.
 
 4. **Fill the local cache once.** This downloads and verifies the last 90 days of signed releases:
    ```sh

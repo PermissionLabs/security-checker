@@ -34,6 +34,8 @@ Install the security-checker skill by following https://github.com/PermissionLab
 
 Your agent clones the repo, copies the skill to the right folder for its tool, and fills a local cache with the last 90 days of verified releases. Paste the same line again to update.
 
+[Step 3 of the install guide](INSTALL.md) previews the paths and stages a fresh copy. Updates keep the whole previous folder in a unique backup beside `skills/`. Save the printed backup path to recover local edits or undo the update. The new copy excludes local edits.
+
 Requires `python3` 3.11+ and the GitHub CLI (`gh`), logged in with any GitHub account (`gh auth login`). `gh` checks the release signatures.
 
 ## Usage
@@ -60,18 +62,31 @@ Nothing is changed until you approve a specific fix. Nothing is sent anywhere.
 
 ### Reading the report
 
-Each run writes `report.md` (for you) and `report.json` (for tools) to a local state folder. The sections always come in this order, so runs are easy to compare:
+Open the saved `report.md` for a readable summary and `report.json` for the underlying values. Both live in the local state folder. Check the timestamp, input status and scope at the top first. A zero in **Summary** counts findings only. Check **Not checked** for missing data even when the total is zero.
+
+| Saved report text | Meaning | JSON field |
+|---|---|---|
+| UNVERIFIED development input | The saved input lacks verified status. | `header.input.verification` is `UNVERIFIED` |
+| First run | No comparison was made. | `changes.compared` is false |
+| No changes | A comparison found no changes. Existing findings can remain. | `changes.compared` is true and `changes.entries` is empty |
+| Out of scope | A previous item left the comparison scope. This does not establish a fix. | `changes.counts.out_of_scope` |
+| No projects checked | The report covers no projects. | `scope.projects` is empty |
+| No findings | The named scope has no recorded findings. Some items may still lack data. | `findings` by scope |
+| Machine excluded / Not checked (--no-machine) | The machine was outside the requested scope. | `scope.machine` is false |
+| Not checked section | Read each item and reason. “None” means no gaps were listed. | `unchecked` and `quarantined` |
+
+The six sections appear in this order.
 
 | Section | What it tells you |
 |---|---|
 | **Summary** | counts by scope (`machine` / `project`) × priority (`urgent` · `high` · `normal` · `low`) |
-| **Changes** | `new` · `resolved` · `changed` · `out of scope` since the last run, each with a reason (new advisory, version you installed changed, project added, project no longer checked, advisory updated, runtime reached EOL) |
+| **Changes** | counts since the previous run and reasons for each change |
 | **Machine** | problems with your computer itself |
 | **Project** | problems per project, from its lockfiles |
-| **Fixes** | suggested commands or diffs, one per finding, waiting for your approval |
+| **Fixes** | suggested actions with their affected locations, waiting for your approval |
 | **Not checked** | what could not be checked, and why |
 
-Every finding has a stable ID (`SC-…`) that stays the same when versions change, so you can follow one problem across runs. If the same package is on your machine and in several projects, it is one line listing every place it appears.
+Use the stable ID (`SC-…`) to follow a finding across version changes. **Fixes** groups suggestions by ecosystem and package across locations and advisories. Findings without suggestions have no list item, so the count can differ from **Summary**. For long values or line breaks that are shortened or flattened in a Markdown table, consult the corresponding entry in `report.json`.
 
 Each finding has one of these categories: `malicious-package`, `dependency-vuln`, `crypto-library`, `runtime-eol`, `runtime-outdated`, `os-browser`, `config`.
 
