@@ -49,7 +49,7 @@ You are installing the `security-checker` skill for the user. Follow these steps
    python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md --apply --record-version "$VERSION"
    ```
 
-   **Keep a local record.** With `--record-version`, a successful copy prints a final JSON line. Save these receipts in order per destination, privately outside the project and checkout. The helper writes no log.
+   **Keep a local record.** With `--record-version`, a successful copy prints a final JSON line. By default the helper writes no log. Save receipts privately in order per destination, or use the optional history below.
 
    | Field | Meaning |
    |---|---|
@@ -59,22 +59,41 @@ You are installing the `security-checker` skill for the user. Follow these steps
 
    Each update stages a fresh copy. Hidden files and local edits from the old folder stay in its unique backup. Keep backups out of commits.
 
+   **Optional local history.** To save receipts automatically, choose a new absolute file path in an existing private directory outside the project, checkout, copied folders and backups. Avoid links. Use the same file and exact destination spelling for each update and manual restore. Pause other writers to the folders and history. After previewing, use this apply command **instead of** the one above. The final JSON line is unchanged.
+
+   ```sh
+   HISTORY="/absolute/path/to/private-directory/folder-copy-history.json"
+   python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md --apply --record-version "$VERSION" --history "$HISTORY"
+   ```
+
+   To list recorded backups for one destination, oldest first, run this read-only command. The history file must exist. The destination itself may be missing or replaced by a file or link. Listing does not follow that link. Parent directories must remain free of links.
+
+   ```sh
+   python3 "$COPY" --history "$HISTORY" --list-backups "$DEST"
+   ```
+
+   The JSON array omits copies without a backup. Each row gives the UTC copy time (`time`), path (`backup`), `status`, `backup_version` (old) and `installed_version` (new). For v1 → v2 → v3, the first row points to v1 and the second to v2. Only consider `available` backups. Inspect `changed`, `missing` or `unavailable` (including linked or unreadable) paths separately. Listing never restores or deletes anything.
+
+   Versions are caller labels. The helper reads file contents and compares directory identity, names and bytes against the recorded backup and preceding installation for that destination. Without both matches, `backup_version` is `unknown`. This cannot prove provenance, detect metadata-only edits or find unrecorded backups. Keep history private and unedited. It contains local paths, timestamps, labels and fingerprints.
+
    **On failure, stop.** Staging leaves the old folder in place. If replacement fails with no destination, the helper tries to move the backup back. After an interruption, inspect both the destination and the printed move path before retrying.
+
+   A missing history file starts a new record on apply. Invalid history, unreadable destination files or a history directory that fails the write permission check stop the copy before replacement. The copy and history are separate operations. If history saving fails after replacement, the copy and backup stay in place. Check the printed paths and history before retrying. A hard interruption can also leave a temporary `.history-*` file. Do not infer a version across a gap.
 
    **Restore a missing folder or undo an update.** Keep `COPY` and `DEST`. Decode JSON paths with a JSON reader before using them in the shell. Select a backup and version for this destination.
 
-   - To undo a successful update, set `FROM` to its decoded `backup` path. Set `VERSION` to the version on the receipt immediately before the one naming that backup. For example, the backup named in the v2 receipt holds v1 even if you have since installed v3.
-   - If a failed or interrupted copy moved the previous folder and left the destination missing with no new receipt, set `FROM` to the surviving folder at the printed move path. Use the last successful version before that attempt.
+   - To undo a successful update, set `FROM` to its decoded `backup` path. Use the listed `backup_version` for `VERSION`. With manual receipts, use the preceding version only when you know the sequence is complete and the folders were unchanged. For example, the backup named in the v2 receipt holds v1 even if you have since installed v3.
+   - If a failed or interrupted copy moved the previous folder and left the destination missing with no new receipt, set `FROM` to the surviving folder at the printed move path. Use the last successful version only if you can confirm the folder was unchanged.
    - Set `VERSION=unknown` if the history is incomplete or the version is uncertain.
 
-   Run only these two commands, one at a time. Check the preview before applying. Keep your chosen `FROM` and `VERSION` throughout.
+   Run only these two commands, one at a time. Check the preview before applying. Keep your chosen `FROM` and `VERSION` throughout. If using history, append `--history "$HISTORY"` to the apply command only.
 
    ```sh
    python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md
    python3 "$COPY" "$FROM" "$DEST" --marker SKILL.md --apply --record-version "$VERSION"
    ```
 
-   Save the new receipt. The copy preserves the chosen backup and backs up any current copy separately. State is unchanged. Continue with step 4 before removing any obsolete backups.
+   Save the new receipt if recording manually. The copy preserves the chosen backup and backs up any current copy separately. State is unchanged. Continue with step 4 before removing any obsolete backups.
 
 4. **Fill the local cache once.** This downloads and verifies the last 90 days of signed releases:
    ```sh
