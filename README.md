@@ -26,6 +26,8 @@
 
 ## Install
 
+Before installing or updating, check `python3 --version` (3.11+), `git --version`, `gh --version` and `gh auth status --hostname github.com`. Use a GitHub CLI with `gh attestation verify --signer-workflow` support for release verification. If signed out, run `gh auth login` yourself.
+
 Paste this into Claude Code, Codex or Antigravity:
 
 ```text
@@ -34,9 +36,7 @@ Install the security-checker skill by following https://github.com/PermissionLab
 
 Your agent clones the repo, copies the skill to the right folder for its tool, and fills a local cache with the last 90 days of verified releases. Paste the same line again to update.
 
-[Step 3 of the install guide](INSTALL.md) previews the paths and stages a fresh copy. Updates keep the whole previous folder in a unique backup beside `skills/`. Save the printed backup path to recover local edits or undo the update. The new copy excludes local edits.
-
-Requires `python3` 3.11+ and the GitHub CLI (`gh`), logged in with any GitHub account (`gh auth login`). `gh` checks the release signatures.
+[Step 3 of the install guide](INSTALL.md) previews the physical paths before copying. Each update saves the previous folder, including local edits, beside `skills/`. Keep the optional receipt locally for the installed version, destination and exact backup path. The guide explains how to restore a backup.
 
 ## Usage
 
@@ -62,7 +62,9 @@ Nothing is changed until you approve a specific fix. Nothing is sent anywhere.
 
 ### Reading the report
 
-Open the saved `report.md` for a readable summary and `report.json` for the underlying values. Both live in the local state folder. Check the timestamp, input status and scope at the top first. A zero in **Summary** counts findings only. Check **Not checked** for missing data even when the total is zero.
+The final `report:` line gives the path to `<state>/runs/<date>/<time>/report.md`. Open `report.json` beside it for the original values. The [install guide](INSTALL.md#saved-reports) lists state locations and overrides.
+
+Check the timestamp, input status and scope at the top first. A zero in **Summary** counts findings only. Check **Not checked** for missing data even when the total is zero.
 
 | Saved report text | Meaning | JSON field |
 |---|---|---|

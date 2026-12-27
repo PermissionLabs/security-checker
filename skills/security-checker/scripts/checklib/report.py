@@ -11,6 +11,7 @@ import json
 import re
 
 from .evaluate import PRIORITIES, PRIORITY_RANK, norm_name
+from .markdown_text import esc, esc_sentence
 
 REPORT_VERSION = "1.1"
 SCOPES = ("machine", "project")
@@ -87,21 +88,6 @@ def dumps(report) -> str:
 # Markdown
 # --------------------------------------------------------------------------
 _CTRL = re.compile(r"[\x00-\x1f\x7f]")
-
-
-def esc(s, limit=160) -> str:
-    """Plain text cell: no control chars, no table/markup breakers."""
-    s = _CTRL.sub(" ", str(s if s is not None else ""))
-    s = s.replace("\\", "\\\\").replace("|", "\\|").replace("`", "'").replace("<", "&lt;").replace(">", "&gt;")
-    s = s.replace("*", "\\*").replace("_", "\\_").replace("[", "\\[").replace("]", "\\]")
-    return s[: limit - 1] + "…" if len(s) > limit else s
-
-
-def esc_sentence(s, limit=300) -> str:
-    """Suggestion sentences are built from fixed text plus validated names
-    (already wrapped in backticks); only strip what could break the layout."""
-    s = _CTRL.sub(" ", str(s)).replace("<", "&lt;").replace(">", "&gt;").replace("|", "\\|")
-    return s[: limit - 1] + "…" if len(s) > limit else s
 
 
 def code(s, limit=200) -> str:

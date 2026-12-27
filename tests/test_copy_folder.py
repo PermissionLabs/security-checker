@@ -1,6 +1,7 @@
 """Local text fixtures only. No installed folders or application imports."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -44,9 +45,59 @@ class CopyFolderTests(unittest.TestCase):
         preview = subprocess.check_output(cmd, text=True)
         self.assertIn(str(self.target), preview)
         self.assertFalse(self.base.exists())
-        subprocess.check_output([*cmd, "--apply"], text=True)
+        copied = subprocess.check_output([*cmd, "--apply"], text=True)
+        self.assertEqual(copied.splitlines()[-1], f"Copied: {self.target}")
         self.assertEqual((self.target / "index.txt").read_text(), "new")
         self.assertFalse(self.backups())
+
+    def test_optional_receipts_follow_each_successful_copy(self):
+        self.base = self.root / "로컬 files"
+        self.target = self.base / "folders" / self.source.name
+
+        def receipt(source, version):
+            cmd = [sys.executable, "-B", copy_folder.__file__, source, self.target,
+                   "--marker", "index.txt", "--apply", "--record-version", version]
+            return json.loads(subprocess.check_output(cmd, text=True).splitlines()[-1])
+
+        first = receipt(self.source, "one")
+        self.assertEqual(first, {"version": "one", "installed": str(self.target), "backup": None})
+        (self.source / "index.txt").write_text("updated")
+        second = receipt(self.source, "two")
+        backup, = self.backups()
+        self.assertEqual(second, {"version": "two", "installed": str(self.target), "backup": str(backup)})
+        (self.source / "index.txt").write_text("latest")
+        third = receipt(self.source, "버전 3")
+        self.assertEqual(third["version"], "버전 3")
+        self.assertEqual((Path(third["backup"]) / "index.txt").read_text(), "updated")
+        restored = receipt(Path(second["backup"]), first["version"])
+        self.assertEqual(restored["version"], "one")
+        self.assertEqual((self.target / "index.txt").read_text(), "new")
+        self.assertEqual((Path(restored["backup"]) / "index.txt").read_text(), "latest")
+        self.assertTrue(backup.exists())
+
+    def test_no_receipt_when_publish_fails(self):
+        self.previous()
+        argv = ["copy_folder", str(self.source), str(self.target), "--marker", "index.txt",
+                "--apply", "--record-version", "v2"]
+        with (patch.object(sys, "argv", argv), redirect_stderr(StringIO()),
+              patch.object(copy_folder, "publish", side_effect=OSError("copy interrupted")),
+              self.assertRaises(SystemExit) as error):
+            copy_folder.main()
+        self.assertEqual(error.exception.code, 1)
+        self.assertNotIn('"installed"', self.log.getvalue())
+        self.assert_previous(self.target)
+
+    def test_no_receipt_for_preview_or_error(self):
+        cmd = [sys.executable, "-B", copy_folder.__file__, self.source, self.target, "--marker", "index.txt"]
+        for flags in (["--record-version", "one"], ["--apply", "--record-version", " "],
+                      ["--apply", "--record-version", " v1"], ["--apply", "--record-version", "v1 "],
+                      ["--apply", "--record-version", "v1\nv2"], ["--apply", "--record-version", "v\t1"],
+                      ["--apply", "--record-version", "one", "--marker", "missing.txt"]):
+            with self.subTest(flags=flags):
+                result = subprocess.run([*cmd, *flags], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertFalse(self.base.exists())
 
     def test_replace_retry_and_restore(self):
         self.previous()
